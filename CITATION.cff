@@ -1,19 +1,18 @@
 cff-version: 1.2.0
-message: "If you use this preprint or repository, please cite it as below."
+message: "If you use this work, please cite it using the metadata below."
 type: software
 title: "Zero-Shot Hereditary Cancer VUS Reclassification and Conformal Abstention with ESM‑2 650M and 3B: A Prospective 2023–2026 ClinVar Study of 39,458 Missense Variants"
-abstract: "A zero-shot protein-language-model benchmark for hereditary cancer variant reclassification built from 9,372,437 ClinVar rows, filtered to 39,458 canonical GRCh38 missense variants across 12 genes with 100% canonical UniProt reference-amino-acid match. Definitive labels were split by LastEvaluated year into 961 calibration variants (≤2022) and 2,706 prospective test variants (2023–2026) with zero VariationID overlap; 35,787 variants are current VUS. On the prospective test, ESM-2 650M achieved AUROC 0.917 (95% CI 0.905–0.928) and AUPRC 0.886 (0.865–0.904), versus ESM-2 3B at 0.909 / 0.866, BLOSUM62+position at 0.858 / 0.837, and BLOSUM62 at 0.703 / 0.565. Scale was gene-specific: 3B improved APC (+0.142), MLH1 (+0.042), TP53 (+0.019) and BRCA1 (+0.012), while 650M held ATM, MSH2, PALB2 and PTEN. Safe per-gene class-conditional conformal abstention at 95% (ESM-2 650M) achieved 91.5% pathogenic precision (518 calls), 37.8% coverage, a 2.7% false-pathogenic rate among benign variants, and resolved 5,604 of 35,787 current VUS (15.7%); CRC at 95% resolved 14,140 (39.5%) at 94.0% precision. Five sparse genes abstained 100%. ClinVar temporal drift was significant by KS test (650M benign D=0.084, p=0.0045; pathogenic D=0.160, p=8.6e-7), and nominal 99% class-conditional coverage fell to 98.68% for pathogenic variants on pooled thresholds. Total compute was approximately $0.95 on one A100-80GB GPU, with zero LLM calls. The release includes the manuscript, 300 DPI figures, interactive zero-CDN dashboard, verified evaluation JSON, cohort audit, and reproducible source code."
 authors:
   - family-names: Prince
     given-names: Godfrey
     orcid: "https://orcid.org/0009-0000-0746-7947"
-    affiliation: "Independent researcher"
-version: "1.0.0"
-date-released: "2026-12-31"
+    affiliation: "Department of AI & Analytics, Apollo Hospitals, Chennai, India"
+    email: "drgodfreyprince_a@apollohospitals.com"
 doi: "10.5281/zenodo.25845756"
-license: MIT
+url: "https://github.com/GodfreyPrince/cancer-vus-conformal-esm2"
 repository-code: "https://github.com/GodfreyPrince/cancer-vus-conformal-esm2"
-url: "https://zenodo.org/records/25845756"
+license: MIT
+date-released: "2026-12-31"
 keywords:
   - "hereditary cancer"
   - "variants of uncertain significance"

@@ -1,0 +1,4129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paper 05 · Hereditary Cancer VUS Reclassification Dashboard</title>
+<style>
+:root {
+  --host-bg: var(--background);
+  color-scheme: light dark;
+  --bg: light-dark(#F4F1EA, #0F151B);
+  --panel: light-dark(#FBFAF5, #161E26);
+  --panel-2: light-dark(#EFECE2, #1C2630);
+  --ink: light-dark(#1B2733, #F0EADF);
+  --muted: light-dark(#5B6774, #A6B2BD);
+  --rule: light-dark(#D2CEC2, #2C3843);
+  --rule-soft: light-dark(#E2DED3, #222D37);
+  --blue: light-dark(#1F3A5F, #7FB8E6);
+  --blue-tint: light-dark(#DCE6F2, #26394C);
+  --teal: light-dark(#1E7A70, #54C2B2);
+  --teal-tint: light-dark(#D8EDE9, #1D3A3A);
+  --amber: light-dark(#A66B1B, #EFB35A);
+  --amber-tint: light-dark(#F5E6CC, #3B2F1D);
+  --coral: light-dark(#B23A3A, #EE6A52);
+  --coral-tint: light-dark(#F4DCDC, #3E2422);
+  --gray: light-dark(#C9CED4, #4A5662);
+  --gray-tint: light-dark(#E7EAED, #29323B);
+  --serif: Georgia, "Iowan Old Style", "Palatino Linotype", "Times New Roman", serif;
+  --sans: var(--font-sans, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif);
+  --mono: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--host-bg, var(--bg));
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: max(13px, var(--font-size, 15px));
+  line-height: 1.52;
+  -webkit-font-smoothing: antialiased;
+}
+.page { max-width: 1040px; margin: 0 auto; padding: 36px 26px 72px; }
+header.hero { border-bottom: 2px solid var(--ink); padding-bottom: 24px; margin-bottom: 8px; }
+.kicker { font-family: var(--sans); font-size: 13px; letter-spacing: 0.13em; text-transform: uppercase; color: var(--amber); font-weight: 700; margin: 0 0 10px; }
+h1 { font-family: var(--serif); font-size: clamp(30px, 5vw, 46px); line-height: 1.08; margin: 0 0 12px; letter-spacing: -0.01em; }
+.subtitle { font-size: 17px; color: var(--muted); max-width: 780px; margin: 0 0 18px; }
+.hero-meta { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 13.5px; color: var(--muted); }
+.hero-meta strong { color: var(--ink); }
+nav.toc { display: flex; flex-wrap: wrap; gap: 0; border-bottom: 1px solid var(--rule); margin-bottom: 28px; }
+nav.toc a { font-size: 13.5px; text-decoration: none; color: var(--ink); padding: 11px 14px; border-right: 1px solid var(--rule-soft); }
+nav.toc a:first-child { padding-left: 0; }
+nav.toc a:hover, nav.toc a:focus-visible { color: var(--amber); text-decoration: underline; outline: none; }
+section { margin: 34px 0 46px; scroll-margin-top: 16px; }
+h2 { font-family: var(--serif); font-size: 26px; line-height: 1.2; margin: 0 0 6px; }
+.section-note { color: var(--muted); margin: 0 0 18px; max-width: 800px; font-size: 14.5px; }
+h3 { font-size: 14px; text-transform: uppercase; letter-spacing: 0.09em; margin: 26px 0 10px; color: var(--muted); }
+.kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; border: 1px solid var(--rule); background: var(--panel); }
+.kpi { padding: 18px 20px; border-right: 1px solid var(--rule); min-width: 0; }
+.kpi:last-child { border-right: 0; }
+.kpi .value { font-family: var(--serif); font-size: 32px; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.kpi .label { font-size: 13px; color: var(--muted); margin-top: 5px; }
+.panel { border: 1px solid var(--rule); background: var(--panel); padding: 20px 22px; }
+.panel + .panel { border-top: 0; }
+.controls { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; margin: 0 0 16px; }
+.control-label { font-size: 13px; color: var(--muted); font-weight: 600; }
+.seg { display: inline-flex; border: 1px solid var(--rule); background: var(--panel); }
+.seg button { font: inherit; font-size: 13.5px; border: 0; border-right: 1px solid var(--rule); background: transparent; color: var(--ink); padding: 7px 12px; cursor: pointer; border-radius: 0; }
+.seg button:last-child { border-right: 0; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--panel); }
+.seg button:hover, .seg button:focus-visible { text-decoration: underline; outline: none; }
+select { font: inherit; font-size: 13.5px; background: var(--panel); color: var(--ink); border: 1px solid var(--rule); padding: 7px 9px; border-radius: 0; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 13.5px; }
+th, td { padding: 8px 10px; border-bottom: 1px solid var(--rule-soft); text-align: right; white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; white-space: normal; }
+thead th { border-bottom: 1px solid var(--ink); font-size: 12.5px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+th.sortable { cursor: pointer; }
+th.sortable:hover { color: var(--amber); }
+tbody tr:hover { background: var(--panel-2); }
+.table-wrap { overflow-x: auto; border: 1px solid var(--rule); background: var(--panel); }
+.table-wrap table { margin: 0; }
+p, li { max-width: 850px; }
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+.bars { display: grid; gap: 10px; }
+.bar-row { display: grid; grid-template-columns: 170px 1fr 190px; gap: 12px; align-items: center; }
+.bar-row .name { font-weight: 600; font-size: 13.5px; }
+.bar-track { position: relative; height: 22px; background: var(--panel-2); border: 1px solid var(--rule-soft); }
+.bar-fill { height: 100%; background: var(--blue); }
+.bar-fill.teal { background: var(--teal); }
+.bar-fill.amber { background: var(--amber); }
+.bar-fill.gray { background: var(--gray); }
+.bar-value { font-variant-numeric: tabular-nums; font-size: 13px; color: var(--muted); text-align: right; }
+.bar-value strong { color: var(--ink); }
+.chart-box { position: relative; border: 1px solid var(--rule); background: var(--panel); padding: 18px 20px; overflow-x: auto; }
+.chart-scroll { min-width: 640px; }
+.scatter-wrap { position: relative; height: 340px; margin: 14px 34px 42px 54px; border-left: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
+.gridline { position: absolute; left: 0; right: 0; border-top: 1px dashed var(--rule-soft); font-size: 13px; color: var(--muted); }
+.gridline span { position: absolute; left: -48px; top: -9px; width: 44px; text-align: right; }
+.ylab { position: absolute; left: -54px; bottom: 50%; transform: rotate(-90deg) translateX(-50%); transform-origin: left bottom; font-size: 13px; color: var(--muted); white-space: nowrap; }
+.xlab { text-align: center; font-size: 13px; color: var(--muted); margin-top: 8px; }
+.x-tick { position: absolute; bottom: -24px; transform: translateX(-50%); font-size: 13px; color: var(--muted); }
+.point { position: absolute; width: 14px; height: 14px; margin-left: -7px; margin-top: -7px; border: 2px solid var(--panel); border-radius: 0; }
+.point.crc { background: var(--teal); }
+.point.cc { background: var(--amber); transform: rotate(45deg); }
+.point.pe { background: var(--blue); }
+.point.open { background: transparent; border: 2px solid currentColor; }
+.point.open.crc { color: var(--teal); background: transparent; }
+.point.open.cc { color: var(--amber); background: transparent; }
+.point.open.pe { color: var(--blue); background: transparent; }
+.point-label { position: absolute; font-size: 12.5px; color: var(--ink); white-space: nowrap; transform: translate(8px, -8px); pointer-events: none; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13px; color: var(--muted); margin-top: 14px; }
+.legend i { display: inline-block; width: 11px; height: 11px; margin-right: 5px; vertical-align: -1px; }
+.legend .crc { background: var(--teal); } .legend .cc { background: var(--amber); transform: rotate(45deg); } .legend .pe { background: var(--blue); }
+.legend .open { background: transparent; border: 2px solid var(--ink); width: 11px; height: 11px; }
+.stack-row { display: grid; grid-template-columns: 150px 1fr 96px; gap: 12px; align-items: center; margin-bottom: 7px; }
+.stack-label { font-size: 13.5px; }
+.stack-label strong { display: block; font-size: 14px; }
+.stack-track { display: flex; height: 24px; border: 1px solid var(--rule-soft); background: var(--panel-2); }
+.stack-seg.p { background: var(--coral); }
+.stack-seg.b { background: var(--teal); }
+.stack-seg.a { background: var(--gray); }
+.stack-val { font-size: 13px; text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+.stack-val strong { color: var(--ink); }
+.abstain-note { position: relative; font-size: 13px; color: var(--muted); }
+.drift-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border: 1px solid var(--rule); background: var(--panel); }
+.drift-card { padding: 18px 20px; border-right: 1px solid var(--rule); }
+.drift-card:last-child { border-right: 0; }
+.drift-card .big { font-family: var(--serif); font-size: 30px; font-variant-numeric: tabular-nums; }
+.drift-card .tag { font-size: 13px; color: var(--muted); }
+.cov-row { display: grid; grid-template-columns: 120px 1fr 1fr; gap: 12px; align-items: center; margin-bottom: 10px; }
+.cov-track { display: flex; height: 18px; border: 1px solid var(--rule-soft); background: var(--panel-2); }
+.cov-seg.cal { background: var(--blue); } .cov-seg.test { background: var(--amber); }
+.cov-seg.test.ok { background: var(--teal); }
+.cov-val { font-size: 13px; font-variant-numeric: tabular-nums; text-align: right; }
+details { border-top: 1px solid var(--rule); padding: 12px 0; }
+summary { cursor: pointer; font-weight: 600; }
+pre { overflow-x: auto; background: var(--panel-2); border: 1px solid var(--rule-soft); padding: 12px; font-family: var(--mono); font-size: 12.5px; }
+footer { border-top: 1px solid var(--rule); margin-top: 44px; padding-top: 18px; color: var(--muted); font-size: 13px; }
+a { color: var(--blue); }
+@media (max-width: 820px) {
+  .kpi-row { grid-template-columns: repeat(2, 1fr); }
+  .kpi { border-bottom: 1px solid var(--rule); }
+  .bar-row { grid-template-columns: 120px 1fr; }
+  .bar-row .bar-value { grid-column: 2; text-align: left; }
+  .stack-row { grid-template-columns: 120px 1fr 76px; }
+  .drift-grid { grid-template-columns: 1fr; }
+  .drift-card { border-right: 0; border-bottom: 1px solid var(--rule); }
+  .drift-card:last-child { border-bottom: 0; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<div class="page">
+<header class="hero">
+  <p class="kicker">Clinical AI Under Pressure · Paper 05</p>
+  <h1>Zero-shot hereditary cancer VUS reclassification with ESM-2</h1>
+  <p class="subtitle">39,458 canonical ClinVar missense variants across 12 genes, a strict 2023–2026 prospective test, and conformal selective abstention with per-gene abstention. Zero LLM calls.</p>
+  <div class="hero-meta">
+    <span><strong>39,458</strong> variants</span>
+    <span><strong>12</strong> genes</span>
+    <span><strong>35,787</strong> current VUS</span>
+    <span><strong>961</strong> calibration · <strong>2,706</strong> prospective test</span>
+    <span><strong>~$0.95</strong> on 1× A100-80GB</span>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Sections">
+  <a href="#cohort">Cohort</a>
+  <a href="#ranking">Prospective ranking</a>
+  <a href="#genes">Per-gene scaling</a>
+  <a href="#conformal">Conformal abstention</a>
+  <a href="#vus">VUS resolution</a>
+  <a href="#drift">Temporal drift</a>
+  <a href="#methods">Methods &amp; provenance</a>
+</nav>
+
+<section id="cohort">
+  <h2>The cohort</h2>
+  <p class="section-note">Built from ClinVar GRCh38 single-nucleotide missense variants with ≥1 review star, non-conflicting classifications, canonical RefSeq transcripts, and germline origin. Every retained variant matches the canonical UniProt residue (100%, zero mismatches).</p>
+  <div class="kpi-row" id="kpiRow"></div>
+  <div class="panel" style="margin-top:16px">
+    <h3>ClinVar rows to retained variants</h3>
+    <div id="funnel" class="bars"></div>
+  </div>
+</section>
+
+<section id="ranking">
+  <h2>Prospective 2023–2026 discrimination</h2>
+  <p class="section-note">Overall AUROC and AUPRC with 2,000-rep bootstrap 95% confidence intervals (paired seeds, master seed 2026). The temporal split has zero VariationID overlap. Review-star counts and year boundaries are verified in the audit.</p>
+  <div class="controls">
+    <span class="control-label">Metric</span>
+    <div class="seg" role="group" aria-label="Metric">
+      <button type="button" data-metric="auroc" aria-pressed="true">AUROC</button>
+      <button type="button" data-metric="auprc" aria-pressed="false">AUPRC</button>
+    </div>
+  </div>
+  <div class="chart-box">
+    <h3 id="rankTitle">AUROC (95% bootstrap CI)</h3>
+    <div id="rankBars" class="bars"></div>
+    <p class="small muted" id="rankNote"></p>
+  </div>
+</section>
+
+<section id="genes">
+  <h2>Per-gene AUROC and where 3B jumps</h2>
+  <p class="section-note">ESM-2 650M wins overall, but the 3B model leads on APC (+0.142), MLH1 (+0.042), TP53 (+0.019) and BRCA1 (+0.012). At the same time 650M holds ATM, MSH2, PALB2 and PTEN. Click a column header to sort the table.</p>
+  <div class="chart-box">
+    <h3>650M versus 3B per-gene prospective AUROC (2023–2026)</h3>
+    <div id="geneChart" class="bars" style="min-width:620px"></div>
+    <div class="legend">
+      <span><i style="background:var(--blue)"></i>ESM-2 650M</span>
+      <span><i style="background:var(--teal)"></i>ESM-2 3B</span>
+      <span class="muted">Delta shown at right; positive values favor 3B.</span>
+    </div>
+  </div>
+  <div class="table-wrap" style="margin-top:16px">
+    <table id="geneTable">
+      <thead><tr>
+        <th>Gene</th><th class="sortable" data-sort="n">Test n</th>
+        <th class="sortable" data-sort="m650">650M AUROC</th>
+        <th class="sortable" data-sort="m3b">3B AUROC</th>
+        <th class="sortable" data-sort="delta">Δ (3B − 650M)</th>
+        <th class="sortable" data-sort="auprc650">650M AUPRC</th>
+        <th>Calibratable</th>
+      </tr></thead>
+      <tbody id="geneTbody"></tbody>
+    </table>
+  </div>
+</section>
+
+<section id="conformal">
+  <h2>Conformal selective abstention</h2>
+  <p class="section-note">All thresholds are chosen on ≤2022 calibration data only. The safe per-gene policy calibrates each gene separately; genes with fewer than 10 calibration variants in either class abstain every variant. Achieved prospective metrics are primary, not nominal guarantees.</p>
+  <div class="controls">
+    <span class="control-label">Model</span>
+    <div class="seg" role="group" aria-label="Model">
+      <button type="button" data-conformal-model="esm2_650m" aria-pressed="true">ESM-2 650M</button>
+      <button type="button" data-conformal-model="esm2_3b" aria-pressed="false">ESM-2 3B</button>
+    </div>
+    <span class="control-label">Threshold policy</span>
+    <div class="seg" role="group" aria-label="Policy">
+      <button type="button" data-policy="safe" aria-pressed="true">Safe per-gene</button>
+      <button type="button" data-policy="pooled" aria-pressed="false">Pooled global</button>
+    </div>
+  </div>
+  <div class="chart-box">
+    <h3>Prospective pathogenic precision vs coverage &amp; false-pathogenic rate</h3>
+    <div class="chart-scroll">
+      <div class="scatter-wrap" id="scatterWrap" aria-label="Scatter plot of accuracy vs coverage">
+        <div class="ylab" id="ylab">Achieved pathogenic precision (%)</div>
+        <div class="xlab">Prospective test coverage (%)</div>
+      </div>
+    </div>
+    <div class="legend">
+      <span><i class="crc"></i>Conformal risk control</span>
+      <span><i class="cc"></i>Class-conditional conformal</span>
+      <span><i class="pe"></i>Precision-empirical</span>
+      <span><i class="open"></i>Open marker = ESM-2 3B; filled = 650M</span>
+    </div>
+  </div>
+  <div class="table-wrap" style="margin-top:16px">
+    <table id="confTable">
+      <thead><tr>
+        <th>Method</th><th>Precision P [calls]</th><th>Coverage</th>
+        <th>False-P among benign</th><th>False-B among pathogenic</th>
+      </tr></thead>
+      <tbody id="confTbody"></tbody>
+    </table>
+  </div>
+</section>
+
+<section id="vus">
+  <h2>Resolution of 35,787 real unresolved ClinVar VUS</h2>
+  <p class="section-note">VUS are unlabeled; only resolution and abstention counts are reported. The safe per-gene policy leaves five sparse genes (APC, CHEK2, PALB2, PMS2, PTEN) at 100% abstention because their ≤2022 calibration data cannot support a per-gene threshold.</p>
+  <div class="controls">
+    <span class="control-label">Model</span>
+    <div class="seg" role="group" aria-label="VUS model">
+      <button type="button" data-vus-model="esm2_650m" aria-pressed="true">ESM-2 650M</button>
+      <button type="button" data-vus-model="esm2_3b" aria-pressed="false">ESM-2 3B</button>
+    </div>
+    <span class="control-label">Method</span>
+    <select id="vusMethod" aria-label="VUS method"></select>
+  </div>
+  <div class="chart-box">
+    <div id="vusSummary" class="small" style="margin-bottom:14px"></div>
+    <div id="vusBars"></div>
+  </div>
+</section>
+
+<section id="drift">
+  <h2>Temporal drift and coverage transfer</h2>
+  <p class="section-note">Split-conformal guarantees assume calibration and test variants are exchangeable. The 2023–2026 prospective slice shifts both true-class score distributions; achieved coverage is reported next to nominal targets.</p>
+  <div class="controls">
+    <span class="control-label">Model</span>
+    <div class="seg" role="group" aria-label="Drift model">
+      <button type="button" data-drift-model="esm2_650m" aria-pressed="true">ESM-2 650M</button>
+      <button type="button" data-drift-model="esm2_3b" aria-pressed="false">ESM-2 3B</button>
+    </div>
+  </div>
+  <div class="drift-grid" id="driftCards"></div>
+  <div class="panel" style="border-top:0">
+    <h3>Nominal vs achieved class-conditional coverage (pooled thresholds)</h3>
+    <div id="covChart"></div>
+    <p class="small muted" id="covNote" style="margin-top:12px"></p>
+  </div>
+  <div class="table-wrap" style="margin-top:16px">
+    <table id="quantTable">
+      <thead><tr><th>Class</th><th>Slice</th><th>n</th><th>5th pct</th><th>Median</th><th>95th pct</th></tr></thead>
+      <tbody id="quantTbody"></tbody>
+    </table>
+  </div>
+</section>
+
+<section id="methods">
+  <h2>Methods and provenance</h2>
+  <div class="panel">
+    <p><strong>Score.</strong> ESM-2 (650M and 3B) masked-marginal likelihood ratio: raw LLR = log P(mut | masked) − log P(wt | masked). The evaluation uses the negated score, −LLR = log P(wt | masked) − log P(mut | masked), so higher means more pathogenic. Proteins longer than 1,022 residues use a centered 1,022-aa window clamped at termini and always containing the mutated position; shorter proteins use the full sequence.</p>
+    <p><strong>Split.</strong> Calibration = definitive P/LP vs B/LB with LastEvaluated year ≤ 2022 (n = 961). Prospective test = definitive labels with year 2023–2026 (n = 2,706). Current VUS = ClinicalSignificance starting with “Uncertain significance” (n = 35,787). Zero VariationID overlap; 4 labeled variants have no usable year and are excluded from calibration/test.</p>
+    <p><strong>Selective rules.</strong> Class-conditional conformal uses split-conformal order-statistic thresholds at α = 0.05 / 0.01; a decisive call requires the score to clear the opposite-class threshold as well, so false-Pathogenic rate among benign variants is bounded by α under exchangeability. Conformal risk control (Angelopoulos et al.) bounds each marginal false-call probability by α. Precision-empirical selects thresholds on ≤2022 data so calibration precision is ≥95% or ≥99% with at least 30 calibration calls. Precision-CP-certified additionally requires a one-sided 95% Clopper-Pearson lower bound ≥ target.</p>
+    <p><strong>Temporal diagnostics.</strong> Two-sample Kolmogorov-Smirnov tests compare ≤2022 calibration scores with 2023–2026 test scores by true class. Bootstraps use 2,000 replicates with paired seeds drawn once from numpy default_rng(2026).</p>
+  </div>
+  <div class="table-wrap" style="margin-top:16px">
+    <table>
+      <thead><tr><th>Source</th><th>Value</th></tr></thead>
+      <tbody>
+        <tr><td>Evaluation JSON</td><td><code>results/vus_eval_results.json</code></td></tr>
+        <tr><td>ClinVar audit</td><td><code>results/clinvar_audit.json</code></td></tr>
+        <tr><td>ClinVar source</td><td>variant_summary.txt.gz · GRCh38 · 460.5 MB compressed</td></tr>
+        <tr><td>ClinVar SHA-256</td><td><code id="clinvarSha"></code></td></tr>
+        <tr><td>Rows scanned</td><td id="rowsScanned"></td></tr>
+        <tr><td>Evaluation generated</td><td id="generatedAt"></td></tr>
+        <tr><td>Bootstrap</td><td id="bootMeta"></td></tr>
+        <tr><td>Model runtimes</td><td id="runtimeMeta"></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="small muted" style="margin-top:16px">This dashboard is self-contained and uses no network requests. Colors resolve with CSS <code>light-dark()</code>; values are embedded from the verified JSON files at build time.</p>
+</section>
+
+<footer>
+  <p>Clinical AI Under Pressure · Paper 05 · Zero-shot hereditary cancer VUS reclassification. All values are read from the verified release JSON; no numbers are typed by hand.</p>
+</footer>
+</div>
+
+<script id="data" type="application/json">{
+ "meta": {
+  "generated_at": "2026-12-31T16:59:05.166492+00:00",
+  "bootstrap_reps": 2000,
+  "bootstrap_seed": 2026,
+  "runtime_seconds": 43.39,
+  "dataset_rows_scanned": 9372437,
+  "clinvar_compressed_mb": 460.5,
+  "clinvar_sha256": "69756f2a5db943e6653b281ccc4ab70cd178e4628cd3b6404f65f36c4467bcdb"
+ },
+ "cohort": {
+  "n_variants": 39458,
+  "n_genes": 12,
+  "label_counts": {
+   "vus": 35787,
+   "benign": 2220,
+   "pathogenic": 1451
+  },
+  "split_counts": {
+   "vus": 35787,
+   "prospective_test": 2706,
+   "calibration": 961,
+   "unassigned_labeled": 4
+  },
+  "review_star_counts": {
+   "1": 20096,
+   "2": 18211,
+   "3": 1151
+  },
+  "calibration_year_range": [
+   2012,
+   2022
+  ],
+  "prospective_year_range": [
+   2023,
+   2026
+  ],
+  "strict_temporal_boundary": true,
+  "reference_amino_acid_match_all": true,
+  "reference_mismatch_count": 0,
+  "calibration_n": 961,
+  "prospective_test_n": 2706
+ },
+ "overall": {
+  "esm2_650m": {
+   "name": "ESM-2 650M",
+   "n": 2706,
+   "n_pos": 1063,
+   "n_neg": 1643,
+   "prevalence": 0.39283074648928307,
+   "auroc": {
+    "point": 0.9172240165953911,
+    "ci95_low": 0.9050716447782675,
+    "ci95_high": 0.9283768866483981,
+    "n_boot_valid": 2000
+   },
+   "auprc": {
+    "point": 0.8856793017228384,
+    "ci95_low": 0.8654741511413888,
+    "ci95_high": 0.903915289813286,
+    "n_boot_valid": 2000
+   },
+   "cal_n": 961,
+   "cal_auroc": 0.9213785384170999,
+   "cal_auprc": 0.8799625407175523
+  },
+  "esm2_3b": {
+   "name": "ESM-2 3B",
+   "n": 2706,
+   "n_pos": 1063,
+   "n_neg": 1643,
+   "prevalence": 0.39283074648928307,
+   "auroc": {
+    "point": 0.9087001555674777,
+    "ci95_low": 0.8968083082728775,
+    "ci95_high": 0.9200106739434382,
+    "n_boot_valid": 2000
+   },
+   "auprc": {
+    "point": 0.8662239354693012,
+    "ci95_low": 0.844498682951151,
+    "ci95_high": 0.8855721329606582,
+    "n_boot_valid": 2000
+   },
+   "cal_n": 961,
+   "cal_auroc": 0.9079695623916811,
+   "cal_auprc": 0.8621357368720666
+  },
+  "blosum62_pos": {
+   "name": "BLOSUM62+position",
+   "n": 2706,
+   "n_pos": 1063,
+   "n_neg": 1643,
+   "prevalence": 0.39283074648928307,
+   "auroc": {
+    "point": 0.8581106653329585,
+    "ci95_low": 0.8426121533283579,
+    "ci95_high": 0.8733958798431997,
+    "n_boot_valid": 2000
+   },
+   "auprc": {
+    "point": 0.8370555544832312,
+    "ci95_low": 0.8168168269540912,
+    "ci95_high": 0.8562895550724519,
+    "n_boot_valid": 2000
+   },
+   "cal_n": 961,
+   "cal_auroc": 0.8931389009243212,
+   "cal_auprc": 0.8682954564535751
+  },
+  "blosum62": {
+   "name": "BLOSUM62",
+   "n": 2706,
+   "n_pos": 1063,
+   "n_neg": 1643,
+   "prevalence": 0.39283074648928307,
+   "auroc": {
+    "point": 0.7031767371367683,
+    "ci95_low": 0.6827514807867227,
+    "ci95_high": 0.7226817781120908,
+    "n_boot_valid": 2000
+   },
+   "auprc": {
+    "point": 0.5646882668372661,
+    "ci95_low": 0.5354280838624119,
+    "ci95_high": 0.5931558677372291,
+    "n_boot_valid": 2000
+   },
+   "cal_n": 961,
+   "cal_auroc": 0.6937012564991335,
+   "cal_auprc": 0.5447549839113569
+  }
+ },
+ "per_gene": [
+  {
+   "gene": "APC",
+   "n": 72,
+   "n_pos": 18,
+   "n_neg": 54,
+   "m650": 0.7088477366255144,
+   "m650_low": 0.5263743279569892,
+   "m650_high": 0.8772328892463752,
+   "m3b": 0.8508230452674898,
+   "m3b_low": 0.7398185183141875,
+   "m3b_high": 0.9384311115535545,
+   "auprc650": 0.6872344543540195,
+   "auprc3b": 0.6442714509324469,
+   "delta": 0.14197530864197538,
+   "cal_available": false,
+   "cal_reason": "calibration class count below min_per_gene_class=10 (pos=1, neg=14)"
+  },
+  {
+   "gene": "ATM",
+   "n": 262,
+   "n_pos": 85,
+   "n_neg": 177,
+   "m650": 0.885410435360585,
+   "m650_low": 0.8315120668984113,
+   "m650_high": 0.9306550480769231,
+   "m3b": 0.8660684612828182,
+   "m3b_low": 0.8140303320933117,
+   "m3b_high": 0.9136350631222342,
+   "auprc650": 0.8659214666847337,
+   "auprc3b": 0.8056576609078446,
+   "delta": -0.01934197407776672,
+   "cal_available": true,
+   "cal_reason": null
+  },
+  {
+   "gene": "BRCA1",
+   "n": 451,
+   "n_pos": 155,
+   "n_neg": 296,
+   "m650": 0.9480710549258936,
+   "m650_low": 0.921510567732658,
+   "m650_high": 0.9716139009191748,
+   "m3b": 0.9597428073234525,
+   "m3b_low": 0.9372631964073959,
+   "m3b_high": 0.9797626161407648,
+   "auprc650": 0.9333394986670301,
+   "auprc3b": 0.9393275184687209,
+   "delta": 0.01167175239755891,
+   "cal_available": true,
+   "cal_reason": null
+  },
+  {
+   "gene": "BRCA2",
+   "n": 677,
+   "n_pos": 102,
+   "n_neg": 575,
+   "m650": 0.890920716112532,
+   "m650_low": 0.8404928723483203,
+   "m650_high": 0.9364573497601929,
+   "m3b": 0.8891645353793691,
+   "m3b_low": 0.8392443294502313,
+   "m3b_high": 0.9335549669823872,
+   "auprc650": 0.7876646998343678,
+   "auprc3b": 0.7554046799478132,
+   "delta": -0.0017561807331628598,
+   "cal_available": true,
+   "cal_reason": null
+  },
+  {
+   "gene": "CHEK2",
+   "n": 17,
+   "n_pos": 8,
+   "n_neg": 9,
+   "m650": 0.9861111111111112,
+   "m650_low": 0.9166666666666666,
+   "m650_high": 1.0,
+   "m3b": 1.0,
+   "m3b_low": 1.0,
+   "m3b_high": 1.0,
+   "auprc650": 0.9861111111111112,
+   "auprc3b": 1.0,
+   "delta": 0.01388888888888884,
+   "cal_available": false,
+   "cal_reason": "calibration class count below min_per_gene_class=10 (pos=0, neg=3)"
+  },
+  {
+   "gene": "MLH1",
+   "n": 86,
+   "n_pos": 80,
+   "n_neg": 6,
+   "m650": 0.9354166666666667,
+   "m650_low": 0.8291267421602787,
+   "m650_high": 1.0,
+   "m3b": 0.9770833333333333,
+   "m3b_low": 0.9270833333333334,
+   "m3b_high": 1.0,
+   "auprc650": 0.9947214715203377,
+   "auprc3b": 0.9982586696052843,
+   "delta": 0.04166666666666663,
+   "cal_available": true,
+   "cal_reason": null
+  },
+  {
+   "gene": "MSH2",
+   "n": 290,
+   "n_pos": 88,
+   "n_neg": 202,
+   "m650": 0.938006300630063,
+   "m650_low": 0.9073446824190229,
+   "m650_high": 0.963662422789898,
+   "m3b": 0.9008775877587759,
+   "m3b_low": 0.8602734649122807,
+   "m3b_high": 0.9357425084490553,
+   "auprc650": 0.8579321476850623,
+   "auprc3b": 0.8033799939269438,
+   "delta": -0.03712871287128705,
+   "cal_available": true,
+   "cal_reason": null
+  },
+  {
+   "gene": "MSH6",
+   "n": 94,
+   "n_pos": 44,
+   "n_neg": 50,
+   "m650": 0.9877272727272727,
+   "m650_low": 0.9659750566893424,
+   "m650_high": 1.0,
+   "m3b": 0.9877272727272727,
+   "m3b_low": 0.9642840967908903,
+   "m3b_high": 1.0,
+   "auprc650": 0.9894681930972253,
+   "auprc3b": 0.9836255362590858,
+   "delta": 0.0,
+   "cal_available": true,
+   "cal_reason": null
+  },
+  {
+   "gene": "PALB2",
+   "n": 86,
+   "n_pos": 11,
+   "n_neg": 75,
+   "m650": 0.9103030303030303,
+   "m650_low": 0.7639419610670511,
+   "m650_high": 1.0,
+   "m3b": 0.8860606060606061,
+   "m3b_low": 0.6947017543859649,
+   "m3b_high": 0.9981922468354429,
+   "auprc650": 0.8512047933100565,
+   "auprc3b": 0.742793009459676,
+   "delta": -0.024242424242424176,
+   "cal_available": false,
+   "cal_reason": "calibration class count below min_per_gene_class=10 (pos=0, neg=7)"
+  },
+  {
+   "gene": "PMS2",
+   "n": 92,
+   "n_pos": 31,
+   "n_neg": 61,
+   "m650": 0.9799048122686409,
+   "m650_low": 0.9352789959569621,
+   "m650_high": 1.0,
+   "m3b": 0.9719725013220518,
+   "m3b_low": 0.9187452901903754,
+   "m3b_high": 1.0,
+   "auprc650": 0.9806511795859413,
+   "auprc3b": 0.9731909328683522,
+   "delta": -0.007932310946589083,
+   "cal_available": false,
+   "cal_reason": "calibration class count below min_per_gene_class=10 (pos=4, neg=19)"
+  },
+  {
+   "gene": "PTEN",
+   "n": 230,
+   "n_pos": 220,
+   "n_neg": 10,
+   "m650": 0.9918181818181818,
+   "m650_low": 0.9717240672633818,
+   "m650_high": 1.0,
+   "m3b": 0.9509090909090909,
+   "m3b_low": 0.8853685420356483,
+   "m3b_high": 0.994091793485516,
+   "auprc650": 0.9996148404862604,
+   "auprc3b": 0.9975360281973615,
+   "delta": -0.040909090909090895,
+   "cal_available": false,
+   "cal_reason": "calibration class count below min_per_gene_class=10 (pos=51, neg=0)"
+  },
+  {
+   "gene": "TP53",
+   "n": 349,
+   "n_pos": 221,
+   "n_neg": 128,
+   "m650": 0.9234481052036199,
+   "m650_low": 0.8939181996086105,
+   "m650_high": 0.9472586033175646,
+   "m3b": 0.9422723416289592,
+   "m3b_low": 0.9172843325279372,
+   "m3b_high": 0.9643218230094088,
+   "auprc650": 0.9589517392035052,
+   "auprc3b": 0.9690290780323153,
+   "delta": 0.01882423642533937,
+   "cal_available": true,
+   "cal_reason": null
+  }
+ ],
+ "conformal": {
+  "esm2_650m": {
+   "conformal_risk_control_fpr_95": {
+    "name": "Conformal risk control 95%",
+    "safe": {
+     "n": 2706,
+     "coverage": 0.6747967479674797,
+     "coverage_low": 0.6569095923792694,
+     "coverage_high": 0.6921883214196041,
+     "precision_pathogenic": 0.9396092362344582,
+     "precision_low": 0.9167950726221497,
+     "precision_high": 0.9564649761926294,
+     "called_pathogenic_n": 563,
+     "false_pathogenic_rate_among_benign": 0.020693852708460133,
+     "false_pathogenic_low": 0.014846116444815271,
+     "false_pathogenic_high": 0.028777669218280618,
+     "false_benign_rate_among_pathogenic": 0.07431796801505174,
+     "false_benign_low": 0.06003733485220751,
+     "false_benign_high": 0.09166417382331453
+    },
+    "pooled": {
+     "n": 2706,
+     "coverage": 0.8883961566888396,
+     "coverage_low": 0.8759773120603261,
+     "coverage_high": 0.8997138240974244,
+     "precision_pathogenic": 0.9032697547683923,
+     "precision_low": 0.8797387910157188,
+     "precision_high": 0.9226015937956804,
+     "called_pathogenic_n": 734,
+     "false_pathogenic_rate_among_benign": 0.04321363359707851,
+     "false_pathogenic_low": 0.03440086395100484,
+     "false_pathogenic_high": 0.054157423211094784,
+     "false_benign_rate_among_pathogenic": 0.18250235183443086,
+     "false_benign_low": 0.16043942978539563,
+     "false_benign_high": 0.20685175071844683
+    },
+    "safe_call_coverage": 0.6747967479674797,
+    "pooled_call_coverage": 0.8883961566888396
+   },
+   "conformal_risk_control_fpr_99": {
+    "name": "Conformal risk control 99%",
+    "safe": {
+     "n": 2706,
+     "coverage": 0.16925351071692535,
+     "coverage_low": 0.15559639468474457,
+     "coverage_high": 0.18384835616093903,
+     "precision_pathogenic": 0.9162011173184358,
+     "precision_low": 0.8663530185031135,
+     "precision_high": 0.9485606283307745,
+     "called_pathogenic_n": 179,
+     "false_pathogenic_rate_among_benign": 0.009129640900791236,
+     "false_pathogenic_low": 0.0055404572976064026,
+     "false_pathogenic_high": 0.015008854622757837,
+     "false_benign_rate_among_pathogenic": 0.007525870178739417,
+     "false_benign_low": 0.003818320818935574,
+     "false_benign_high": 0.014779999162579988
+    },
+    "pooled": {
+     "n": 2706,
+     "coverage": 0.40169992609016997,
+     "coverage_low": 0.383380668554074,
+     "coverage_high": 0.42029788309391697,
+     "precision_pathogenic": 0.9740740740740741,
+     "precision_low": 0.9474615848904624,
+     "precision_high": 0.9873859035156802,
+     "called_pathogenic_n": 270,
+     "false_pathogenic_rate_among_benign": 0.00426049908703591,
+     "false_pathogenic_low": 0.0020653065052417424,
+     "false_pathogenic_high": 0.008768437523446011,
+     "false_benign_rate_among_pathogenic": 0.036688617121354655,
+     "false_benign_low": 0.02695322047650288,
+     "false_benign_high": 0.04976057625873383
+    },
+    "safe_call_coverage": 0.16925351071692535,
+    "pooled_call_coverage": 0.40169992609016997
+   },
+   "class_conditional_conformal_95": {
+    "name": "Class-conditional conformal 95%",
+    "safe": {
+     "n": 2706,
+     "coverage": 0.3780487804878049,
+     "coverage_low": 0.3599638892441493,
+     "coverage_high": 0.3964794267101252,
+     "precision_pathogenic": 0.915057915057915,
+     "precision_low": 0.8878879948383113,
+     "precision_high": 0.9361170602060961,
+     "called_pathogenic_n": 518,
+     "false_pathogenic_rate_among_benign": 0.02678027997565429,
+     "false_pathogenic_low": 0.020009237076428217,
+     "false_pathogenic_high": 0.03575900845126328,
+     "false_benign_rate_among_pathogenic": 0.016933207902163686,
+     "false_benign_low": 0.010737523465141677,
+     "false_benign_high": 0.02660772450144522
+    },
+    "pooled": {
+     "n": 2706,
+     "coverage": 0.6504065040650406,
+     "coverage_low": 0.6322384756167493,
+     "coverage_high": 0.668148101372979,
+     "precision_pathogenic": 0.9384885764499121,
+     "precision_low": 0.9156541833349418,
+     "precision_high": 0.9554419852756347,
+     "called_pathogenic_n": 569,
+     "false_pathogenic_rate_among_benign": 0.02130249543517955,
+     "false_pathogenic_low": 0.015356610751128003,
+     "false_pathogenic_high": 0.029481620898427447,
+     "false_benign_rate_among_pathogenic": 0.0658513640639699,
+     "false_benign_low": 0.05244982742396989,
+     "false_benign_high": 0.08237944606498795
+    },
+    "safe_call_coverage": 0.3780487804878049,
+    "pooled_call_coverage": 0.6504065040650406
+   },
+   "class_conditional_conformal_99": {
+    "name": "Class-conditional conformal 99%",
+    "safe": {
+     "n": 2706,
+     "coverage": 0.031781226903178125,
+     "coverage_low": 0.025807077331929572,
+     "coverage_high": 0.03908286604402691,
+     "precision_pathogenic": 0.9518072289156626,
+     "precision_low": 0.8825414079954846,
+     "precision_high": 0.9811013844967077,
+     "called_pathogenic_n": 83,
+     "false_pathogenic_rate_among_benign": 0.002434570906877663,
+     "false_pathogenic_low": 0.0009471518404417802,
+     "false_pathogenic_high": 0.006243254228867292,
+     "false_benign_rate_among_pathogenic": 0.0,
+     "false_benign_low": 0.0,
+     "false_benign_high": 0.003600777593458492
+    },
+    "pooled": {
+     "n": 2706,
+     "coverage": 0.13414634146341464,
+     "coverage_low": 0.12182269037607919,
+     "coverage_high": 0.147507257486744,
+     "precision_pathogenic": 0.9635036496350365,
+     "precision_low": 0.9174111125832916,
+     "precision_high": 0.9843120097374185,
+     "called_pathogenic_n": 137,
+     "false_pathogenic_rate_among_benign": 0.0030432136335970784,
+     "false_pathogenic_low": 0.001300557998202904,
+     "false_pathogenic_high": 0.007104294057565728,
+     "false_benign_rate_among_pathogenic": 0.01317027281279398,
+     "false_benign_low": 0.007861260281096308,
+     "false_benign_high": 0.02198521649146206
+    },
+    "safe_call_coverage": 0.031781226903178125,
+    "pooled_call_coverage": 0.13414634146341464
+   },
+   "precision_empirical_95": {
+    "name": "Precision-empirical 95%",
+    "safe": {
+     "n": 2706,
+     "coverage": 0.4065040650406504,
+     "coverage_low": 0.38814269940151586,
+     "coverage_high": 0.4251305094967613,
+     "precision_pathogenic": 0.9378238341968912,
+     "precision_low": 0.8944806315117948,
+     "precision_high": 0.964078337785139,
+     "called_pathogenic_n": 193,
+     "false_pathogenic_rate_among_benign": 0.007303712720632989,
+     "false_pathogenic_low": 0.004182951700378318,
+     "false_pathogenic_high": 0.012723022260607241,
+     "false_benign_rate_among_pathogenic": 0.062088428974600186,
+     "false_benign_low": 0.049099122918498085,
+     "false_benign_high": 0.07823137937643124
+    },
+    "pooled": {
+     "n": 2706,
+     "coverage": 0.4826311899482631,
+     "coverage_low": 0.46384167344738003,
+     "coverage_high": 0.5014699503400469,
+     "precision_pathogenic": 0.9393939393939394,
+     "precision_low": 0.8542709132143579,
+     "precision_high": 0.9761813851676816,
+     "called_pathogenic_n": 66,
+     "false_pathogenic_rate_among_benign": 0.002434570906877663,
+     "false_pathogenic_low": 0.0009471518404417802,
+     "false_pathogenic_high": 0.006243254228867292,
+     "false_benign_rate_among_pathogenic": 0.07337723424270931,
+     "false_benign_low": 0.059191208435788935,
+     "false_benign_high": 0.09063560744122598
+    },
+    "safe_call_coverage": 0.4065040650406504,
+    "pooled_call_coverage": 0.4826311899482631
+   },
+   "precision_empirical_99": {
+    "name": "Precision-empirical 99%",
+    "safe": {
+     "n": 2706,
+     "coverage": 0.139320029563932,
+     "coverage_low": 0.12678352213436359,
+     "coverage_high": 0.15287913353646007,
+     "precision_pathogenic": null,
+     "precision_low": null,
+     "precision_high": null,
+     "called_pathogenic_n": 0,
+     "false_pathogenic_rate_among_benign": 0.0,
+     "false_pathogenic_low": 2.168404344971009e-19,
+     "false_pathogenic_high": 0.0023326221234708285,
+     "false_benign_rate_among_pathogenic": 0.010348071495766699,
+     "false_benign_low": 0.005787897624427025,
+     "false_benign_high": 0.018434500752609943
+    },
+    "pooled": {
+     "n": 2706,
+     "coverage": 0.03547671840354767,
+     "coverage_low": 0.029139434214023464,
+     "coverage_high": 0.043131014739076205,
+     "precision_pathogenic": null,
+     "precision_low": null,
+     "precision_high": null,
+     "called_pathogenic_n": 0,
+     "false_pathogenic_rate_among_benign": 0.0,
+     "false_pathogenic_low": 2.168404344971009e-19,
+     "false_pathogenic_high": 0.0023326221234708285,
+     "false_benign_rate_among_pathogenic": 0.0028222013170272815,
+     "false_benign_low": 0.0009602572322032262,
+     "false_benign_high": 0.008264598756776667
+    },
+    "safe_call_coverage": 0.139320029563932,
+    "pooled_call_coverage": 0.03547671840354767
+   },
+   "precision_cp_certified_95": {
+    "name": "Precision-CP-certified 95%",
+    "safe": {
+     "n": 2706,
+     "coverage": 0.17479674796747968,
+     "coverage_low": 0.16095074505463788,
+     "coverage_high": 0.18956476415676052,
+     "precision_pathogenic": null,
+     "precision_low": null,
+     "precision_high": null,
+     "called_pathogenic_n": 0,
+     "false_pathogenic_rate_among_benign": 0.0,
+     "false_pathogenic_low": 2.168404344971009e-19,
+     "false_pathogenic_high": 0.0023326221234708285,
+     "false_benign_rate_among_pathogenic": 0.012229539040451553,
+     "false_benign_low": 0.007160784831861612,
+     "false_benign_high": 0.020810999142189625
+    },
+    "pooled": {
+     "n": 2706,
+     "coverage": 0.18662232076866223,
+     "coverage_low": 0.17239071808597628,
+     "coverage_high": 0.20174240897228035,
+     "precision_pathogenic": null,
+     "precision_low": null,
+     "precision_high": null,
+     "called_pathogenic_n": 0,
+     "false_pathogenic_rate_among_benign": 0.0,
+     "false_pathogenic_low": 2.168404344971009e-19,
+     "false_pathogenic_high": 0.0023326221234708285,
+     "false_benign_rate_among_pathogenic": 0.023518344308560677,
+     "false_benign_low": 0.01598005861797737,
+     "false_benign_high": 0.034488038938159465
+    },
+    "safe_call_coverage": 0.17479674796747968,
+    "pooled_call_coverage": 0.18662232076866223
+   },
+   "precision_cp_certified_99": {
+    "name": "Precision-CP-certified 99%",
+    "safe": {
+     "n": 2706,
+     "coverage": 0.0,
+     "coverage_low": 0.0,
+     "coverage_high": 0.0014175954125249467,
+     "precision_pathogenic": null,
+     "precision_low": null,
+     "precision_high": null,
+     "called_pathogenic_n": 0,
+     "false_pathogenic_rate_among_benign": 0.0,
+     "false_pathogenic_low": 2.168404344971009e-19,
+     "false_pathogenic_high": 0.0023326221234708285,
+     "false_benign_rate_among_pathogenic": 0.0,
+     "false_benign_low": 0.0,
+     "false_benign_high": 0.003600777593458492
+    },
+    "pooled": {
+     "n": 2706,
+     "coverage": 0.0,
+     "coverage_low": 0.0,
+     "coverage_high": 0.0014175954125249467,
+     "precision_pathogenic": null,
+     "precision_low": null,
+     "precision_high": null,
+     "called_pathogenic_n": 0,
+     "false_pathogenic_rate_among_benign": 0.0,
+     "false_pathogenic_low": 2.168404344971009e-19,
+     "false_pathogenic_high": 0.0023326221234708285,
+     "false_benign_rate_among_pathogenic": 0.0,
+     "false_benign_low": 0.0,
+     "false_benign_high": 0.003600777593458492
+    },
+    "safe_call_coverage": 0.0,
+    "pooled_call_coverage": 0.0
+   }
+  },
+  "esm2_3b": {
+   "conformal_risk_control_fpr_95": {
+    "name": "Conformal risk control 95%",
+    "safe": {
+     "n": 2706,
+     "coverage": 0.6570583887657059,
+     "coverage_low": 0.6389617367003193,
+     "coverage_high": 0.6747097503282669,
+     "precision_pathogenic": 0.9272419627749577,
+     "precision_low": 0.9034283040079149,
+     "precision_high": 0.9455374035962428,
+     "called_pathogenic_n": 591,
+     "false_pathogenic_rate_among_benign": 0.026171637248934874,
+     "false_pathogenic_low": 0.01948765044534252,
+     "false_pathogenic_high": 0.03506614909588941,
+     "false_benign_rate_among_pathogenic": 0.07431796801505174,
+     "false_benign_low": 0.06003733485220751,
+     "false_benign_high": 0.09166417382331453
+    },
+    "pooled": {
+     "n": 2706,
+     "coverage": 0.8628972653362897,
+     "coverage_low": 0.8494223419722964,
+     "coverage_high": 0.8753433057031661,
+     "precision_pathogenic": 0.8885496183206106,
+     "precision_low": 0.8621483741214715,
+     "precision_high": 0.9104198867027551,
+     "called_pathogenic_n": 655,
+     "false_pathogenic_rate_among_benign": 0.044430919050517347,
+     "false_pathogenic_low": 0.035485344530680106,
+     "false_pathogenic_high": 0.055501834604338655,
+     "false_benign_rate_among_pathogenic": 0.21919096895578552,
+     "false_benign_low": 0.1953569372158411,
+     "false_benign_high": 0.24504726242977962
+    },
+    "safe_call_coverage": 0.6570583887657059,
+    "pooled_call_coverage": 0.8628972653362897
+   },
+   "conformal_risk_control_fpr_99": {
+    "name": "Conformal risk control 99%",
+    "safe": {
+     "n": 2706,
+     "coverage": 0.14560236511456023,
+     "coverage_low": 0.132815493066469,
+     "coverage_high": 0.15939402208549808,
+     "precision_pathogenic": 0.953125,
+     "precision_low": 0.9015024775490568,
+     "precision_high": 0.9783421558280763,
+     "called_pathogenic_n": 128,
+     "false_pathogenic_rate_among_benign": 0.0036518563603164943,
+     "false_pathogenic_low": 0.001674720504135722,
+     "false_pathogenic_high": 0.007944577538092471,
+     "false_benign_rate_among_pathogenic": 0.005644402634054563,
+     "false_benign_low": 0.0025893715180166973,
+     "false_benign_high": 0.012259562866484598
+    },
+    "pooled": {
+     "n": 2706,
+     "coverage": 0.3392461197339246,
+     "coverage_low": 0.32164656549375403,
+     "coverage_high": 0.3573014419005168,
+     "precision_pathogenic": 0.9478260869565217,
+     "precision_low": 0.9110330548319082,
+     "precision_high": 0.9699056847692568,
+     "called_pathogenic_n": 230,
+     "false_pathogenic_rate_among_benign": 0.007303712720632989,
+     "false_pathogenic_low": 0.004182951700378318,
+     "false_pathogenic_high": 0.012723022260607241,
+     "false_benign_rate_among_pathogenic": 0.024459078080903106,
+     "false_benign_low": 0.016745389790391273,
+     "false_benign_high": 0.0355974005642527
+    },
+    "safe_call_coverage": 0.14560236511456023,
+    "pooled_call_coverage": 0.3392461197339246
+   },
+   "class_conditional_conformal_95": {
+    "name": "Class-conditional conformal 95%",
+    "safe": {
+     "n": 2706,
+     "coverage": 0.376940133037694,
+     "coverage_low": 0.35886734667242853,
+     "coverage_high": 0.395361817608703,
+     "precision_pathogenic": 0.9094202898550725,
+     "precision_low": 0.8825635698753261,
+     "precision_high": 0.9306179458737686,
+     "called_pathogenic_n": 552,
+     "false_pathogenic_rate_among_benign": 0.030432136335970784,
+     "false_pathogenic_low": 0.023159298808011975,
+     "false_pathogenic_high": 0.03989562263843689,
+     "false_benign_rate_among_pathogenic": 0.01317027281279398,
+     "false_benign_low": 0.007861260281096308,
+     "false_benign_high": 0.02198521649146206
+    },
+    "pooled": {
+     "n": 2706,
+     "coverage": 0.6382113821138211,
+     "coverage_low": 0.6199224228751015,
+     "coverage_high": 0.6561084857100543,
+     "precision_pathogenic": 0.9331941544885177,
+     "precision_low": 0.9072116254602446,
+     "precision_high": 0.9522837480596847,
+     "called_pathogenic_n": 479,
+     "false_pathogenic_rate_among_benign": 0.019476567255021303,
+     "false_pathogenic_low": 0.013829655949211334,
+     "false_pathogenic_high": 0.02736523774096544,
+     "false_benign_rate_among_pathogenic": 0.07149576669802446,
+     "false_benign_low": 0.05750117514468982,
+     "false_benign_high": 0.08857625513531082
+    },
+    "safe_call_coverage": 0.376940133037694,
+    "pooled_call_coverage": 0.6382113821138211
+   },
+   "class_conditional_conformal_99": {
+    "name": "Class-conditional conformal 99%",
+    "safe": {
+     "n": 2706,
+     "coverage": 0.025498891352549888,
+     "coverage_low": 0.020198447358990766,
+     "coverage_high": 0.032144636535822266,
+     "precision_pathogenic": 0.927536231884058,
+     "precision_low": 0.8413260579060098,
+     "precision_high": 0.9686522285700185,
+     "called_pathogenic_n": 69,
+     "false_pathogenic_rate_among_benign": 0.0030432136335970784,
+     "false_pathogenic_low": 0.001300557998202904,
+     "false_pathogenic_high": 0.007104294057565728,
+     "false_benign_rate_among_pathogenic": 0.0,
+     "false_benign_low": 0.0,
+     "false_benign_high": 0.003600777593458492
+    },
+    "pooled": {
+     "n": 2706,
+     "coverage": 0.1197339246119734,
+     "coverage_low": 0.10803771518246318,
+     "coverage_high": 0.1325082609295015,
+     "precision_pathogenic": 0.9613259668508287,
+     "precision_low": 0.922334788168879,
+     "precision_high": 0.9811421756328336,
+     "called_pathogenic_n": 181,
+     "false_pathogenic_rate_among_benign": 0.00426049908703591,
+     "false_pathogenic_low": 0.0020653065052417424,
+     "false_pathogenic_high": 0.008768437523446011,
+     "false_benign_rate_among_pathogenic": 0.004703668861712135,
+     "false_benign_low": 0.0020107494021381752,
+     "false_benign_high": 0.010963492183855984
+    },
+    "safe_call_coverage": 0.025498891352549888,
+    "pooled_call_coverage": 0.1197339246119734
+   },
+   "precision_empirical_95": {
+    "name": "Precision-empirical 95%",
+    "safe": {
+     "n": 2706,
+     "coverage": 0.3385070214338507,
+     "coverage_low": 0.32091797346056117,
+     "coverage_high": 0.35655393281828107,
+     "precision_pathogenic": 1.0,
+     "precision_low": 0.9347150988829137,
+     "precision_high": 1.0,
+     "called_pathogenic_n": 55,
+     "false_pathogenic_rate_among_benign": 0.0,
+     "false_pathogenic_low": 2.168404344971009e-19,
+     "false_pathogenic_high": 0.0023326221234708285,
+     "false_benign_rate_among_pathogenic": 0.036688617121354655,
+     "false_benign_low": 0.02695322047650288,
+     "false_benign_high": 0.04976057625873383
+    },
+    "pooled": {
+     "n": 2706,
+     "coverage": 0.5214338507021434,
+     "coverage_low": 0.5025952626735184,
+     "coverage_high": 0.5402116696739123,
+     "precision_pathogenic": 0.9570552147239264,
+     "precision_low": 0.9140191177860557,
+     "precision_high": 0.979044279364718,
+     "called_pathogenic_n": 163,
+     "false_pathogenic_rate_among_benign": 0.00426049908703591,
+     "false_pathogenic_low": 0.0020653065052417424,
+     "false_pathogenic_high": 0.008768437523446011,
+     "false_benign_rate_among_pathogenic": 0.07149576669802446,
+     "false_benign_low": 0.05750117514468982,
+     "false_benign_high": 0.08857625513531082
+    },
+    "safe_call_coverage": 0.3385070214338507,
+    "pooled_call_coverage": 0.5214338507021434
+   },
+   "precision_empirical_99": {
+    "name": "Precision-empirical 99%",
+    "safe": {
+     "n": 2706,
+     "coverage": 0.08980044345898004,
+     "coverage_low": 0.07960199721977389,
+     "coverage_high": 0.10116188371733083,
+     "precision_pathogenic": 1.0,
+     "precision_low": 0.908190131774416,
+     "precision_high": 0.9999999999999999,
+     "called_pathogenic_n": 38,
+     "false_pathogenic_rate_among_benign": 0.0,
+     "false_pathogenic_low": 2.168404344971009e-19,
+     "false_pathogenic_high": 0.0023326221234708285,
+     "false_benign_rate_among_pathogenic": 0.005644402634054563,
+     "false_benign_low": 0.0025893715180166973,
+     "false_benign_high": 0.012259562866484598
+    },
+    "pooled": {
+     "n": 2706,
+     "coverage": 0.03473762010347376,
+     "coverage_low": 0.028471259787000578,
+     "coverage_high": 0.04232308805067046,
+     "precision_pathogenic": 0.9574468085106383,
+     "precision_low": 0.8956435421811827,
+     "precision_high": 0.9833294518499572,
+     "called_pathogenic_n": 94,
+     "false_pathogenic_rate_among_benign": 0.002434570906877663,
+     "false_pathogenic_low": 0.0009471518404417802,
+     "false_pathogenic_high": 0.006243254228867292,
+     "false_benign_rate_among_pathogenic": 0.0,
+     "false_benign_low": 0.0,
+     "false_benign_high": 0.003600777593458492
+    },
+    "safe_call_coverage": 0.08980044345898004,
+    "pooled_call_coverage": 0.03473762010347376
+   },
+   "precision_cp_certified_95": {
+    "name": "Precision-CP-certified 95%",
+    "safe": {
+     "n": 2706,
+     "coverage": 0.07575757575757576,
+     "coverage_low": 0.06637802798372251,
+     "coverage_high": 0.08633993176023806,
+     "precision_pathogenic": null,
+     "precision_low": null,
+     "precision_high": null,
+     "called_pathogenic_n": 0,
+     "false_pathogenic_rate_among_benign": 0.0,
+     "false_pathogenic_low": 2.168404344971009e-19,
+     "false_pathogenic_high": 0.0023326221234708285,
+     "false_benign_rate_among_pathogenic": 0.005644402634054563,
+     "false_benign_low": 0.0025893715180166973,
+     "false_benign_high": 0.012259562866484598
+    },
+    "pooled": {
+     "n": 2706,
+     "coverage": 0.0,
+     "coverage_low": 0.0,
+     "coverage_high": 0.0014175954125249467,
+     "precision_pathogenic": null,
+     "precision_low": null,
+     "precision_high": null,
+     "called_pathogenic_n": 0,
+     "false_pathogenic_rate_among_benign": 0.0,
+     "false_pathogenic_low": 2.168404344971009e-19,
+     "false_pathogenic_high": 0.0023326221234708285,
+     "false_benign_rate_among_pathogenic": 0.0,
+     "false_benign_low": 0.0,
+     "false_benign_high": 0.003600777593458492
+    },
+    "safe_call_coverage": 0.07575757575757576,
+    "pooled_call_coverage": 0.0
+   },
+   "precision_cp_certified_99": {
+    "name": "Precision-CP-certified 99%",
+    "safe": {
+     "n": 2706,
+     "coverage": 0.0,
+     "coverage_low": 0.0,
+     "coverage_high": 0.0014175954125249467,
+     "precision_pathogenic": null,
+     "precision_low": null,
+     "precision_high": null,
+     "called_pathogenic_n": 0,
+     "false_pathogenic_rate_among_benign": 0.0,
+     "false_pathogenic_low": 2.168404344971009e-19,
+     "false_pathogenic_high": 0.0023326221234708285,
+     "false_benign_rate_among_pathogenic": 0.0,
+     "false_benign_low": 0.0,
+     "false_benign_high": 0.003600777593458492
+    },
+    "pooled": {
+     "n": 2706,
+     "coverage": 0.0,
+     "coverage_low": 0.0,
+     "coverage_high": 0.0014175954125249467,
+     "precision_pathogenic": null,
+     "precision_low": null,
+     "precision_high": null,
+     "called_pathogenic_n": 0,
+     "false_pathogenic_rate_among_benign": 0.0,
+     "false_pathogenic_low": 2.168404344971009e-19,
+     "false_pathogenic_high": 0.0023326221234708285,
+     "false_benign_rate_among_pathogenic": 0.0,
+     "false_benign_low": 0.0,
+     "false_benign_high": 0.003600777593458492
+    },
+    "safe_call_coverage": 0.0,
+    "pooled_call_coverage": 0.0
+   }
+  }
+ },
+ "vus": {
+  "esm2_650m": {
+   "conformal_risk_control_fpr_95": {
+    "name": "Conformal risk control 95%",
+    "all": {
+     "n_vus": 35787,
+     "resolved_total": 14140,
+     "resolved_pathogenic": 2494,
+     "resolved_benign": 11646,
+     "abstained_keep_as_vus": 21647,
+     "resolved_fraction": 0.39511554475088717
+    },
+    "per_gene": {
+     "APC": {
+      "n_vus": 7520,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 7520,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "ATM": {
+      "n_vus": 7334,
+      "resolved_total": 2225,
+      "resolved_pathogenic": 547,
+      "resolved_benign": 1678,
+      "abstained_keep_as_vus": 5109,
+      "resolved_fraction": 0.303381510771748,
+      "resolved_pathogenic_fraction": 0.07458412871557131,
+      "resolved_benign_fraction": 0.22879738205617672,
+      "abstained_fraction": 0.696618489228252
+     },
+     "BRCA1": {
+      "n_vus": 1914,
+      "resolved_total": 1830,
+      "resolved_pathogenic": 109,
+      "resolved_benign": 1721,
+      "abstained_keep_as_vus": 84,
+      "resolved_fraction": 0.9561128526645768,
+      "resolved_pathogenic_fraction": 0.056948798328108674,
+      "resolved_benign_fraction": 0.8991640543364682,
+      "abstained_fraction": 0.0438871473354232
+     },
+     "BRCA2": {
+      "n_vus": 3530,
+      "resolved_total": 3436,
+      "resolved_pathogenic": 146,
+      "resolved_benign": 3290,
+      "abstained_keep_as_vus": 94,
+      "resolved_fraction": 0.973371104815864,
+      "resolved_pathogenic_fraction": 0.041359773371104816,
+      "resolved_benign_fraction": 0.9320113314447592,
+      "abstained_fraction": 0.026628895184135977
+     },
+     "CHEK2": {
+      "n_vus": 1759,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 1759,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "MLH1": {
+      "n_vus": 1765,
+      "resolved_total": 1425,
+      "resolved_pathogenic": 438,
+      "resolved_benign": 987,
+      "abstained_keep_as_vus": 340,
+      "resolved_fraction": 0.8073654390934845,
+      "resolved_pathogenic_fraction": 0.2481586402266289,
+      "resolved_benign_fraction": 0.5592067988668555,
+      "abstained_fraction": 0.19263456090651557
+     },
+     "MSH2": {
+      "n_vus": 1693,
+      "resolved_total": 1182,
+      "resolved_pathogenic": 229,
+      "resolved_benign": 953,
+      "abstained_keep_as_vus": 511,
+      "resolved_fraction": 0.6981689308919079,
+      "resolved_pathogenic_fraction": 0.13526284701712935,
+      "resolved_benign_fraction": 0.5629060838747785,
+      "abstained_fraction": 0.30183106910809215
+     },
+     "MSH6": {
+      "n_vus": 3970,
+      "resolved_total": 3693,
+      "resolved_pathogenic": 921,
+      "resolved_benign": 2772,
+      "abstained_keep_as_vus": 277,
+      "resolved_fraction": 0.9302267002518891,
+      "resolved_pathogenic_fraction": 0.23198992443324937,
+      "resolved_benign_fraction": 0.6982367758186397,
+      "abstained_fraction": 0.06977329974811083
+     },
+     "PALB2": {
+      "n_vus": 2516,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 2516,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "PMS2": {
+      "n_vus": 2461,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 2461,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "PTEN": {
+      "n_vus": 754,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 754,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "TP53": {
+      "n_vus": 571,
+      "resolved_total": 349,
+      "resolved_pathogenic": 104,
+      "resolved_benign": 245,
+      "abstained_keep_as_vus": 222,
+      "resolved_fraction": 0.6112084063047285,
+      "resolved_pathogenic_fraction": 0.18213660245183888,
+      "resolved_benign_fraction": 0.4290718038528897,
+      "abstained_fraction": 0.38879159369527144
+     }
+    }
+   },
+   "conformal_risk_control_fpr_99": {
+    "name": "Conformal risk control 99%",
+    "all": {
+     "n_vus": 35787,
+     "resolved_total": 1774,
+     "resolved_pathogenic": 178,
+     "resolved_benign": 1596,
+     "abstained_keep_as_vus": 34013,
+     "resolved_fraction": 0.049571073294771846
+    },
+    "per_gene": {
+     "APC": {
+      "n_vus": 7520,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 7520,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "ATM": {
+      "n_vus": 7334,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 7334,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "BRCA1": {
+      "n_vus": 1914,
+      "resolved_total": 319,
+      "resolved_pathogenic": 96,
+      "resolved_benign": 223,
+      "abstained_keep_as_vus": 1595,
+      "resolved_fraction": 0.16666666666666666,
+      "resolved_pathogenic_fraction": 0.050156739811912224,
+      "resolved_benign_fraction": 0.11650992685475445,
+      "abstained_fraction": 0.8333333333333334
+     },
+     "BRCA2": {
+      "n_vus": 3530,
+      "resolved_total": 1212,
+      "resolved_pathogenic": 59,
+      "resolved_benign": 1153,
+      "abstained_keep_as_vus": 2318,
+      "resolved_fraction": 0.343342776203966,
+      "resolved_pathogenic_fraction": 0.01671388101983003,
+      "resolved_benign_fraction": 0.32662889518413596,
+      "abstained_fraction": 0.656657223796034
+     },
+     "CHEK2": {
+      "n_vus": 1759,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 1759,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "MLH1": {
+      "n_vus": 1765,
+      "resolved_total": 186,
+      "resolved_pathogenic": 22,
+      "resolved_benign": 164,
+      "abstained_keep_as_vus": 1579,
+      "resolved_fraction": 0.10538243626062323,
+      "resolved_pathogenic_fraction": 0.012464589235127478,
+      "resolved_benign_fraction": 0.09291784702549576,
+      "abstained_fraction": 0.8946175637393767
+     },
+     "MSH2": {
+      "n_vus": 1693,
+      "resolved_total": 57,
+      "resolved_pathogenic": 1,
+      "resolved_benign": 56,
+      "abstained_keep_as_vus": 1636,
+      "resolved_fraction": 0.03366804489072652,
+      "resolved_pathogenic_fraction": 0.0005906674542232723,
+      "resolved_benign_fraction": 0.03307737743650325,
+      "abstained_fraction": 0.9663319551092735
+     },
+     "MSH6": {
+      "n_vus": 3970,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 3970,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "PALB2": {
+      "n_vus": 2516,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 2516,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "PMS2": {
+      "n_vus": 2461,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 2461,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "PTEN": {
+      "n_vus": 754,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 754,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "TP53": {
+      "n_vus": 571,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 571,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     }
+    }
+   },
+   "class_conditional_conformal_95": {
+    "name": "Class-conditional conformal 95%",
+    "all": {
+     "n_vus": 35787,
+     "resolved_total": 5604,
+     "resolved_pathogenic": 1717,
+     "resolved_benign": 3887,
+     "abstained_keep_as_vus": 30183,
+     "resolved_fraction": 0.15659317629306732
+    },
+    "per_gene": {
+     "APC": {
+      "n_vus": 7520,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 7520,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "ATM": {
+      "n_vus": 7334,
+      "resolved_total": 394,
+      "resolved_pathogenic": 394,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 6940,
+      "resolved_fraction": 0.05372238887373875,
+      "resolved_pathogenic_fraction": 0.05372238887373875,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 0.9462776111262613
+     },
+     "BRCA1": {
+      "n_vus": 1914,
+      "resolved_total": 1146,
+      "resolved_pathogenic": 159,
+      "resolved_benign": 987,
+      "abstained_keep_as_vus": 768,
+      "resolved_fraction": 0.5987460815047022,
+      "resolved_pathogenic_fraction": 0.08307210031347963,
+      "resolved_benign_fraction": 0.5156739811912225,
+      "abstained_fraction": 0.4012539184952978
+     },
+     "BRCA2": {
+      "n_vus": 3530,
+      "resolved_total": 1405,
+      "resolved_pathogenic": 237,
+      "resolved_benign": 1168,
+      "abstained_keep_as_vus": 2125,
+      "resolved_fraction": 0.3980169971671388,
+      "resolved_pathogenic_fraction": 0.06713881019830029,
+      "resolved_benign_fraction": 0.33087818696883853,
+      "abstained_fraction": 0.6019830028328612
+     },
+     "CHEK2": {
+      "n_vus": 1759,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 1759,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "MLH1": {
+      "n_vus": 1765,
+      "resolved_total": 721,
+      "resolved_pathogenic": 26,
+      "resolved_benign": 695,
+      "abstained_keep_as_vus": 1044,
+      "resolved_fraction": 0.4084985835694051,
+      "resolved_pathogenic_fraction": 0.014730878186968839,
+      "resolved_benign_fraction": 0.3937677053824363,
+      "abstained_fraction": 0.591501416430595
+     },
+     "MSH2": {
+      "n_vus": 1693,
+      "resolved_total": 634,
+      "resolved_pathogenic": 144,
+      "resolved_benign": 490,
+      "abstained_keep_as_vus": 1059,
+      "resolved_fraction": 0.37448316597755466,
+      "resolved_pathogenic_fraction": 0.08505611340815121,
+      "resolved_benign_fraction": 0.28942705256940343,
+      "abstained_fraction": 0.6255168340224454
+     },
+     "MSH6": {
+      "n_vus": 3970,
+      "resolved_total": 1200,
+      "resolved_pathogenic": 653,
+      "resolved_benign": 547,
+      "abstained_keep_as_vus": 2770,
+      "resolved_fraction": 0.3022670025188917,
+      "resolved_pathogenic_fraction": 0.16448362720403023,
+      "resolved_benign_fraction": 0.13778337531486146,
+      "abstained_fraction": 0.6977329974811083
+     },
+     "PALB2": {
+      "n_vus": 2516,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 2516,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "PMS2": {
+      "n_vus": 2461,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 2461,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "PTEN": {
+      "n_vus": 754,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 754,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "TP53": {
+      "n_vus": 571,
+      "resolved_total": 104,
+      "resolved_pathogenic": 104,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 467,
+      "resolved_fraction": 0.18213660245183888,
+      "resolved_pathogenic_fraction": 0.18213660245183888,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 0.8178633975481612
+     }
+    }
+   },
+   "class_conditional_conformal_99": {
+    "name": "Class-conditional conformal 99%",
+    "all": {
+     "n_vus": 35787,
+     "resolved_total": 335,
+     "resolved_pathogenic": 79,
+     "resolved_benign": 256,
+     "abstained_keep_as_vus": 35452,
+     "resolved_fraction": 0.009360941123871798
+    },
+    "per_gene": {
+     "APC": {
+      "n_vus": 7520,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 7520,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "ATM": {
+      "n_vus": 7334,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 7334,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "BRCA1": {
+      "n_vus": 1914,
+      "resolved_total": 12,
+      "resolved_pathogenic": 12,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 1902,
+      "resolved_fraction": 0.006269592476489028,
+      "resolved_pathogenic_fraction": 0.006269592476489028,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 0.9937304075235109
+     },
+     "BRCA2": {
+      "n_vus": 3530,
+      "resolved_total": 62,
+      "resolved_pathogenic": 62,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 3468,
+      "resolved_fraction": 0.017563739376770537,
+      "resolved_pathogenic_fraction": 0.017563739376770537,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 0.9824362606232294
+     },
+     "CHEK2": {
+      "n_vus": 1759,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 1759,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "MLH1": {
+      "n_vus": 1765,
+      "resolved_total": 256,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 256,
+      "abstained_keep_as_vus": 1509,
+      "resolved_fraction": 0.14504249291784702,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.14504249291784702,
+      "abstained_fraction": 0.854957507082153
+     },
+     "MSH2": {
+      "n_vus": 1693,
+      "resolved_total": 5,
+      "resolved_pathogenic": 5,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 1688,
+      "resolved_fraction": 0.0029533372711163615,
+      "resolved_pathogenic_fraction": 0.0029533372711163615,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 0.9970466627288836
+     },
+     "MSH6": {
+      "n_vus": 3970,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 3970,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "PALB2": {
+      "n_vus": 2516,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 2516,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "PMS2": {
+      "n_vus": 2461,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 2461,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "PTEN": {
+      "n_vus": 754,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 754,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "TP53": {
+      "n_vus": 571,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 571,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     }
+    }
+   },
+   "precision_empirical_95": {
+    "name": "Precision-empirical 95%",
+    "all": {
+     "n_vus": 35787,
+     "resolved_total": 5503,
+     "resolved_pathogenic": 421,
+     "resolved_benign": 5082,
+     "abstained_keep_as_vus": 30284,
+     "resolved_fraction": 0.15377092240198956
+    },
+    "per_gene": {
+     "APC": {
+      "n_vus": 7520,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 7520,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "ATM": {
+      "n_vus": 7334,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 7334,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "BRCA1": {
+      "n_vus": 1914,
+      "resolved_total": 1818,
+      "resolved_pathogenic": 120,
+      "resolved_benign": 1698,
+      "abstained_keep_as_vus": 96,
+      "resolved_fraction": 0.9498432601880877,
+      "resolved_pathogenic_fraction": 0.06269592476489028,
+      "resolved_benign_fraction": 0.8871473354231975,
+      "abstained_fraction": 0.050156739811912224
+     },
+     "BRCA2": {
+      "n_vus": 3530,
+      "resolved_total": 3384,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 3384,
+      "abstained_keep_as_vus": 146,
+      "resolved_fraction": 0.9586402266288951,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.9586402266288951,
+      "abstained_fraction": 0.041359773371104816
+     },
+     "CHEK2": {
+      "n_vus": 1759,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 1759,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "MLH1": {
+      "n_vus": 1765,
+      "resolved_total": 301,
+      "resolved_pathogenic": 301,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 1464,
+      "resolved_fraction": 0.17053824362606232,
+      "resolved_pathogenic_fraction": 0.17053824362606232,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 0.8294617563739377
+     },
+     "MSH2": {
+      "n_vus": 1693,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 1693,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "MSH6": {
+      "n_vus": 3970,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 3970,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "PALB2": {
+      "n_vus": 2516,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 2516,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "PMS2": {
+      "n_vus": 2461,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 2461,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "PTEN": {
+      "n_vus": 754,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 754,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "TP53": {
+      "n_vus": 571,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 571,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     }
+    }
+   },
+   "precision_empirical_99": {
+    "name": "Precision-empirical 99%",
+    "all": {
+     "n_vus": 35787,
+     "resolved_total": 2113,
+     "resolved_pathogenic": 0,
+     "resolved_benign": 2113,
+     "abstained_keep_as_vus": 33674,
+     "resolved_fraction": 0.059043786849973454
+    },
+    "per_gene": {
+     "APC": {
+      "n_vus": 7520,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 7520,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "ATM": {
+      "n_vus": 7334,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 7334,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "BRCA1": {
+      "n_vus": 1914,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 1914,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "BRCA2": {
+      "n_vus": 3530,
+      "resolved_total": 2113,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 2113,
+      "abstained_keep_as_vus": 1417,
+      "resolved_fraction": 0.5985835694050992,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.5985835694050992,
+      "abstained_fraction": 0.40141643059490084
+     },
+     "CHEK2": {
+      "n_vus": 1759,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 1759,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "MLH1": {
+      "n_vus": 1765,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 1765,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "MSH2": {
+      "n_vus": 1693,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 1693,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "MSH6": {
+      "n_vus": 3970,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 3970,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "PALB2": {
+      "n_vus": 2516,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 2516,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "PMS2": {
+      "n_vus": 2461,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 2461,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "PTEN": {
+      "n_vus": 754,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 754,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "TP53": {
+      "n_vus": 571,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 571,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     }
+    }
+   },
+   "precision_cp_certified_95": {
+    "name": "Precision-CP-certified 95%",
+    "all": {
+     "n_vus": 35787,
+     "resolved_total": 2744,
+     "resolved_pathogenic": 0,
+     "resolved_benign": 2744,
+     "abstained_keep_as_vus": 33043,
+     "resolved_fraction": 0.07667588789225138
+    },
+    "per_gene": {
+     "APC": {
+      "n_vus": 7520,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 7520,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "ATM": {
+      "n_vus": 7334,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 7334,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "BRCA1": {
+      "n_vus": 1914,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 1914,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "BRCA2": {
+      "n_vus": 3530,
+      "resolved_total": 2744,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 2744,
+      "abstained_keep_as_vus": 786,
+      "resolved_fraction": 0.7773371104815864,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.7773371104815864,
+      "abstained_fraction": 0.2226628895184136
+     },
+     "CHEK2": {
+      "n_vus": 1759,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 1759,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "MLH1": {
+      "n_vus": 1765,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 1765,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "MSH2": {
+      "n_vus": 1693,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 1693,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "MSH6": {
+      "n_vus": 3970,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 3970,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "PALB2": {
+      "n_vus": 2516,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 2516,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "PMS2": {
+      "n_vus": 2461,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 2461,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "PTEN": {
+      "n_vus": 754,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 754,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "TP53": {
+      "n_vus": 571,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 571,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     }
+    }
+   },
+   "precision_cp_certified_99": {
+    "name": "Precision-CP-certified 99%",
+    "all": {
+     "n_vus": 35787,
+     "resolved_total": 0,
+     "resolved_pathogenic": 0,
+     "resolved_benign": 0,
+     "abstained_keep_as_vus": 35787,
+     "resolved_fraction": 0.0
+    },
+    "per_gene": {
+     "APC": {
+      "n_vus": 7520,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 7520,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "ATM": {
+      "n_vus": 7334,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 7334,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "BRCA1": {
+      "n_vus": 1914,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 1914,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "BRCA2": {
+      "n_vus": 3530,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 3530,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "CHEK2": {
+      "n_vus": 1759,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 1759,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "MLH1": {
+      "n_vus": 1765,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 1765,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "MSH2": {
+      "n_vus": 1693,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 1693,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "MSH6": {
+      "n_vus": 3970,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 3970,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "PALB2": {
+      "n_vus": 2516,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 2516,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "PMS2": {
+      "n_vus": 2461,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 2461,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "PTEN": {
+      "n_vus": 754,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 754,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "TP53": {
+      "n_vus": 571,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 571,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     }
+    }
+   }
+  },
+  "esm2_3b": {
+   "conformal_risk_control_fpr_95": {
+    "name": "Conformal risk control 95%",
+    "all": {
+     "n_vus": 35787,
+     "resolved_total": 12391,
+     "resolved_pathogenic": 2522,
+     "resolved_benign": 9869,
+     "abstained_keep_as_vus": 23396,
+     "resolved_fraction": 0.34624304915192666
+    },
+    "per_gene": {
+     "APC": {
+      "n_vus": 7520,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 7520,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "ATM": {
+      "n_vus": 7334,
+      "resolved_total": 961,
+      "resolved_pathogenic": 515,
+      "resolved_benign": 446,
+      "abstained_keep_as_vus": 6373,
+      "resolved_fraction": 0.13103354240523588,
+      "resolved_pathogenic_fraction": 0.07022088901008999,
+      "resolved_benign_fraction": 0.060812653395145896,
+      "abstained_fraction": 0.8689664575947641
+     },
+     "BRCA1": {
+      "n_vus": 1914,
+      "resolved_total": 1814,
+      "resolved_pathogenic": 116,
+      "resolved_benign": 1698,
+      "abstained_keep_as_vus": 100,
+      "resolved_fraction": 0.9477533960292581,
+      "resolved_pathogenic_fraction": 0.06060606060606061,
+      "resolved_benign_fraction": 0.8871473354231975,
+      "abstained_fraction": 0.0522466039707419
+     },
+     "BRCA2": {
+      "n_vus": 3530,
+      "resolved_total": 3530,
+      "resolved_pathogenic": 268,
+      "resolved_benign": 3262,
+      "abstained_keep_as_vus": 0,
+      "resolved_fraction": 1.0,
+      "resolved_pathogenic_fraction": 0.07592067988668555,
+      "resolved_benign_fraction": 0.9240793201133144,
+      "abstained_fraction": 0.0
+     },
+     "CHEK2": {
+      "n_vus": 1759,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 1759,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "MLH1": {
+      "n_vus": 1765,
+      "resolved_total": 1275,
+      "resolved_pathogenic": 518,
+      "resolved_benign": 757,
+      "abstained_keep_as_vus": 490,
+      "resolved_fraction": 0.7223796033994334,
+      "resolved_pathogenic_fraction": 0.2934844192634561,
+      "resolved_benign_fraction": 0.4288951841359773,
+      "abstained_fraction": 0.2776203966005666
+     },
+     "MSH2": {
+      "n_vus": 1693,
+      "resolved_total": 831,
+      "resolved_pathogenic": 219,
+      "resolved_benign": 612,
+      "abstained_keep_as_vus": 862,
+      "resolved_fraction": 0.4908446544595393,
+      "resolved_pathogenic_fraction": 0.12935617247489664,
+      "resolved_benign_fraction": 0.3614884819846427,
+      "abstained_fraction": 0.5091553455404607
+     },
+     "MSH6": {
+      "n_vus": 3970,
+      "resolved_total": 3513,
+      "resolved_pathogenic": 743,
+      "resolved_benign": 2770,
+      "abstained_keep_as_vus": 457,
+      "resolved_fraction": 0.8848866498740554,
+      "resolved_pathogenic_fraction": 0.1871536523929471,
+      "resolved_benign_fraction": 0.6977329974811083,
+      "abstained_fraction": 0.11511335012594459
+     },
+     "PALB2": {
+      "n_vus": 2516,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 2516,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "PMS2": {
+      "n_vus": 2461,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 2461,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "PTEN": {
+      "n_vus": 754,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 754,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "TP53": {
+      "n_vus": 571,
+      "resolved_total": 467,
+      "resolved_pathogenic": 143,
+      "resolved_benign": 324,
+      "abstained_keep_as_vus": 104,
+      "resolved_fraction": 0.8178633975481612,
+      "resolved_pathogenic_fraction": 0.2504378283712785,
+      "resolved_benign_fraction": 0.5674255691768827,
+      "abstained_fraction": 0.18213660245183888
+     }
+    }
+   },
+   "conformal_risk_control_fpr_99": {
+    "name": "Conformal risk control 99%",
+    "all": {
+     "n_vus": 35787,
+     "resolved_total": 1774,
+     "resolved_pathogenic": 280,
+     "resolved_benign": 1494,
+     "abstained_keep_as_vus": 34013,
+     "resolved_fraction": 0.049571073294771846
+    },
+    "per_gene": {
+     "APC": {
+      "n_vus": 7520,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 7520,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "ATM": {
+      "n_vus": 7334,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 7334,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "BRCA1": {
+      "n_vus": 1914,
+      "resolved_total": 225,
+      "resolved_pathogenic": 12,
+      "resolved_benign": 213,
+      "abstained_keep_as_vus": 1689,
+      "resolved_fraction": 0.11755485893416928,
+      "resolved_pathogenic_fraction": 0.006269592476489028,
+      "resolved_benign_fraction": 0.11128526645768025,
+      "abstained_fraction": 0.8824451410658307
+     },
+     "BRCA2": {
+      "n_vus": 3530,
+      "resolved_total": 1205,
+      "resolved_pathogenic": 26,
+      "resolved_benign": 1179,
+      "abstained_keep_as_vus": 2325,
+      "resolved_fraction": 0.3413597733711048,
+      "resolved_pathogenic_fraction": 0.0073654390934844195,
+      "resolved_benign_fraction": 0.3339943342776204,
+      "abstained_fraction": 0.6586402266288952
+     },
+     "CHEK2": {
+      "n_vus": 1759,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 1759,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "MLH1": {
+      "n_vus": 1765,
+      "resolved_total": 165,
+      "resolved_pathogenic": 165,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 1600,
+      "resolved_fraction": 0.09348441926345609,
+      "resolved_pathogenic_fraction": 0.09348441926345609,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 0.9065155807365439
+     },
+     "MSH2": {
+      "n_vus": 1693,
+      "resolved_total": 179,
+      "resolved_pathogenic": 77,
+      "resolved_benign": 102,
+      "abstained_keep_as_vus": 1514,
+      "resolved_fraction": 0.10572947430596574,
+      "resolved_pathogenic_fraction": 0.045481393975191964,
+      "resolved_benign_fraction": 0.06024808033077377,
+      "abstained_fraction": 0.8942705256940343
+     },
+     "MSH6": {
+      "n_vus": 3970,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 3970,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "PALB2": {
+      "n_vus": 2516,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 2516,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "PMS2": {
+      "n_vus": 2461,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 2461,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "PTEN": {
+      "n_vus": 754,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 754,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "TP53": {
+      "n_vus": 571,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 571,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     }
+    }
+   },
+   "class_conditional_conformal_95": {
+    "name": "Class-conditional conformal 95%",
+    "all": {
+     "n_vus": 35787,
+     "resolved_total": 5784,
+     "resolved_pathogenic": 1568,
+     "resolved_benign": 4216,
+     "abstained_keep_as_vus": 30003,
+     "resolved_fraction": 0.16162293570290887
+    },
+    "per_gene": {
+     "APC": {
+      "n_vus": 7520,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 7520,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "ATM": {
+      "n_vus": 7334,
+      "resolved_total": 76,
+      "resolved_pathogenic": 76,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 7258,
+      "resolved_fraction": 0.010362694300518135,
+      "resolved_pathogenic_fraction": 0.010362694300518135,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 0.9896373056994818
+     },
+     "BRCA1": {
+      "n_vus": 1914,
+      "resolved_total": 1098,
+      "resolved_pathogenic": 182,
+      "resolved_benign": 916,
+      "abstained_keep_as_vus": 816,
+      "resolved_fraction": 0.5736677115987461,
+      "resolved_pathogenic_fraction": 0.09508881922675026,
+      "resolved_benign_fraction": 0.4785788923719958,
+      "abstained_fraction": 0.4263322884012539
+     },
+     "BRCA2": {
+      "n_vus": 3530,
+      "resolved_total": 1488,
+      "resolved_pathogenic": 264,
+      "resolved_benign": 1224,
+      "abstained_keep_as_vus": 2042,
+      "resolved_fraction": 0.4215297450424929,
+      "resolved_pathogenic_fraction": 0.07478753541076487,
+      "resolved_benign_fraction": 0.346742209631728,
+      "abstained_fraction": 0.578470254957507
+     },
+     "CHEK2": {
+      "n_vus": 1759,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 1759,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "MLH1": {
+      "n_vus": 1765,
+      "resolved_total": 842,
+      "resolved_pathogenic": 165,
+      "resolved_benign": 677,
+      "abstained_keep_as_vus": 923,
+      "resolved_fraction": 0.47705382436260624,
+      "resolved_pathogenic_fraction": 0.09348441926345609,
+      "resolved_benign_fraction": 0.38356940509915016,
+      "abstained_fraction": 0.5229461756373938
+     },
+     "MSH2": {
+      "n_vus": 1693,
+      "resolved_total": 574,
+      "resolved_pathogenic": 194,
+      "resolved_benign": 380,
+      "abstained_keep_as_vus": 1119,
+      "resolved_fraction": 0.3390431187241583,
+      "resolved_pathogenic_fraction": 0.11458948611931483,
+      "resolved_benign_fraction": 0.22445363260484347,
+      "abstained_fraction": 0.6609568812758417
+     },
+     "MSH6": {
+      "n_vus": 3970,
+      "resolved_total": 1563,
+      "resolved_pathogenic": 544,
+      "resolved_benign": 1019,
+      "abstained_keep_as_vus": 2407,
+      "resolved_fraction": 0.3937027707808564,
+      "resolved_pathogenic_fraction": 0.13702770780856424,
+      "resolved_benign_fraction": 0.2566750629722922,
+      "abstained_fraction": 0.6062972292191435
+     },
+     "PALB2": {
+      "n_vus": 2516,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 2516,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "PMS2": {
+      "n_vus": 2461,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 2461,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "PTEN": {
+      "n_vus": 754,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 754,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "TP53": {
+      "n_vus": 571,
+      "resolved_total": 143,
+      "resolved_pathogenic": 143,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 428,
+      "resolved_fraction": 0.2504378283712785,
+      "resolved_pathogenic_fraction": 0.2504378283712785,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 0.7495621716287215
+     }
+    }
+   },
+   "class_conditional_conformal_99": {
+    "name": "Class-conditional conformal 99%",
+    "all": {
+     "n_vus": 35787,
+     "resolved_total": 215,
+     "resolved_pathogenic": 141,
+     "resolved_benign": 74,
+     "abstained_keep_as_vus": 35572,
+     "resolved_fraction": 0.006007768183977422
+    },
+    "per_gene": {
+     "APC": {
+      "n_vus": 7520,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 7520,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "ATM": {
+      "n_vus": 7334,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 7334,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "BRCA1": {
+      "n_vus": 1914,
+      "resolved_total": 5,
+      "resolved_pathogenic": 5,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 1909,
+      "resolved_fraction": 0.002612330198537095,
+      "resolved_pathogenic_fraction": 0.002612330198537095,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 0.9973876698014629
+     },
+     "BRCA2": {
+      "n_vus": 3530,
+      "resolved_total": 30,
+      "resolved_pathogenic": 30,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 3500,
+      "resolved_fraction": 0.0084985835694051,
+      "resolved_pathogenic_fraction": 0.0084985835694051,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 0.9915014164305949
+     },
+     "CHEK2": {
+      "n_vus": 1759,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 1759,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "MLH1": {
+      "n_vus": 1765,
+      "resolved_total": 74,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 74,
+      "abstained_keep_as_vus": 1691,
+      "resolved_fraction": 0.041926345609065156,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.041926345609065156,
+      "abstained_fraction": 0.9580736543909348
+     },
+     "MSH2": {
+      "n_vus": 1693,
+      "resolved_total": 106,
+      "resolved_pathogenic": 106,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 1587,
+      "resolved_fraction": 0.06261075014766686,
+      "resolved_pathogenic_fraction": 0.06261075014766686,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 0.9373892498523332
+     },
+     "MSH6": {
+      "n_vus": 3970,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 3970,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "PALB2": {
+      "n_vus": 2516,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 2516,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "PMS2": {
+      "n_vus": 2461,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 2461,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "PTEN": {
+      "n_vus": 754,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 754,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "TP53": {
+      "n_vus": 571,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 571,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     }
+    }
+   },
+   "precision_empirical_95": {
+    "name": "Precision-empirical 95%",
+    "all": {
+     "n_vus": 35787,
+     "resolved_total": 5219,
+     "resolved_pathogenic": 362,
+     "resolved_benign": 4857,
+     "abstained_keep_as_vus": 30568,
+     "resolved_fraction": 0.14583507977757287
+    },
+    "per_gene": {
+     "APC": {
+      "n_vus": 7520,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 7520,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "ATM": {
+      "n_vus": 7334,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 7334,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "BRCA1": {
+      "n_vus": 1914,
+      "resolved_total": 1734,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 1734,
+      "abstained_keep_as_vus": 180,
+      "resolved_fraction": 0.9059561128526645,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.9059561128526645,
+      "abstained_fraction": 0.09404388714733543
+     },
+     "BRCA2": {
+      "n_vus": 3530,
+      "resolved_total": 3123,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 3123,
+      "abstained_keep_as_vus": 407,
+      "resolved_fraction": 0.8847025495750708,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.8847025495750708,
+      "abstained_fraction": 0.11529745042492918
+     },
+     "CHEK2": {
+      "n_vus": 1759,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 1759,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "MLH1": {
+      "n_vus": 1765,
+      "resolved_total": 362,
+      "resolved_pathogenic": 362,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 1403,
+      "resolved_fraction": 0.20509915014164307,
+      "resolved_pathogenic_fraction": 0.20509915014164307,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 0.794900849858357
+     },
+     "MSH2": {
+      "n_vus": 1693,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 1693,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "MSH6": {
+      "n_vus": 3970,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 3970,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "PALB2": {
+      "n_vus": 2516,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 2516,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "PMS2": {
+      "n_vus": 2461,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 2461,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "PTEN": {
+      "n_vus": 754,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 754,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "TP53": {
+      "n_vus": 571,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 571,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     }
+    }
+   },
+   "precision_empirical_99": {
+    "name": "Precision-empirical 99%",
+    "all": {
+     "n_vus": 35787,
+     "resolved_total": 1344,
+     "resolved_pathogenic": 165,
+     "resolved_benign": 1179,
+     "abstained_keep_as_vus": 34443,
+     "resolved_fraction": 0.037555536926817
+    },
+    "per_gene": {
+     "APC": {
+      "n_vus": 7520,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 7520,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "ATM": {
+      "n_vus": 7334,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 7334,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "BRCA1": {
+      "n_vus": 1914,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 1914,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "BRCA2": {
+      "n_vus": 3530,
+      "resolved_total": 1179,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 1179,
+      "abstained_keep_as_vus": 2351,
+      "resolved_fraction": 0.3339943342776204,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.3339943342776204,
+      "abstained_fraction": 0.6660056657223796
+     },
+     "CHEK2": {
+      "n_vus": 1759,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 1759,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "MLH1": {
+      "n_vus": 1765,
+      "resolved_total": 165,
+      "resolved_pathogenic": 165,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 1600,
+      "resolved_fraction": 0.09348441926345609,
+      "resolved_pathogenic_fraction": 0.09348441926345609,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 0.9065155807365439
+     },
+     "MSH2": {
+      "n_vus": 1693,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 1693,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "MSH6": {
+      "n_vus": 3970,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 3970,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "PALB2": {
+      "n_vus": 2516,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 2516,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "PMS2": {
+      "n_vus": 2461,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 2461,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "PTEN": {
+      "n_vus": 754,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 754,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "TP53": {
+      "n_vus": 571,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 571,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     }
+    }
+   },
+   "precision_cp_certified_95": {
+    "name": "Precision-CP-certified 95%",
+    "all": {
+     "n_vus": 35787,
+     "resolved_total": 1179,
+     "resolved_pathogenic": 0,
+     "resolved_benign": 1179,
+     "abstained_keep_as_vus": 34608,
+     "resolved_fraction": 0.03294492413446223
+    },
+    "per_gene": {
+     "APC": {
+      "n_vus": 7520,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 7520,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "ATM": {
+      "n_vus": 7334,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 7334,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "BRCA1": {
+      "n_vus": 1914,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 1914,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "BRCA2": {
+      "n_vus": 3530,
+      "resolved_total": 1179,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 1179,
+      "abstained_keep_as_vus": 2351,
+      "resolved_fraction": 0.3339943342776204,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.3339943342776204,
+      "abstained_fraction": 0.6660056657223796
+     },
+     "CHEK2": {
+      "n_vus": 1759,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 1759,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "MLH1": {
+      "n_vus": 1765,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 1765,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "MSH2": {
+      "n_vus": 1693,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 1693,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "MSH6": {
+      "n_vus": 3970,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 3970,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "PALB2": {
+      "n_vus": 2516,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 2516,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "PMS2": {
+      "n_vus": 2461,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 2461,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "PTEN": {
+      "n_vus": 754,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 754,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "TP53": {
+      "n_vus": 571,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 571,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     }
+    }
+   },
+   "precision_cp_certified_99": {
+    "name": "Precision-CP-certified 99%",
+    "all": {
+     "n_vus": 35787,
+     "resolved_total": 0,
+     "resolved_pathogenic": 0,
+     "resolved_benign": 0,
+     "abstained_keep_as_vus": 35787,
+     "resolved_fraction": 0.0
+    },
+    "per_gene": {
+     "APC": {
+      "n_vus": 7520,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 7520,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "ATM": {
+      "n_vus": 7334,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 7334,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "BRCA1": {
+      "n_vus": 1914,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 1914,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "BRCA2": {
+      "n_vus": 3530,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 3530,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "CHEK2": {
+      "n_vus": 1759,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 1759,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "MLH1": {
+      "n_vus": 1765,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 1765,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "MSH2": {
+      "n_vus": 1693,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 1693,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "MSH6": {
+      "n_vus": 3970,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 3970,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "PALB2": {
+      "n_vus": 2516,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 2516,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "PMS2": {
+      "n_vus": 2461,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 2461,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "PTEN": {
+      "n_vus": 754,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 754,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     },
+     "TP53": {
+      "n_vus": 571,
+      "resolved_total": 0,
+      "resolved_pathogenic": 0,
+      "resolved_benign": 0,
+      "abstained_keep_as_vus": 571,
+      "resolved_fraction": 0.0,
+      "resolved_pathogenic_fraction": 0.0,
+      "resolved_benign_fraction": 0.0,
+      "abstained_fraction": 1.0
+     }
+    }
+   }
+  }
+ },
+ "shift": {
+  "esm2_650m": {
+   "benign": {
+    "ks": 0.08399586080752242,
+    "pvalue": 0.004494281749496708,
+    "mean_cal": 2.120729429452868,
+    "mean_test": 1.531934830910634,
+    "n_cal": 577,
+    "n_test": 1643,
+    "q_cal": {
+     "0.01": -1.85765625,
+     "0.05": -1.27890625,
+     "0.1": -0.9921568870544433,
+     "0.5": 0.80859375,
+     "0.9": 7.507421837281435,
+     "0.95": 9.052343750232824,
+     "0.99": 11.557499996023257
+    },
+    "q_test": {
+     "0.01": -2.7109375,
+     "0.05": -1.23876953125,
+     "0.1": -0.7876953124999999,
+     "0.5": 0.6484375,
+     "0.9": 5.528906302899122,
+     "0.95": 7.673437481047577,
+     "0.99": 10.366875250272853
+    }
+   },
+   "pathogenic": {
+    "ks": 0.1601648243963626,
+    "pvalue": 8.611648503391271e-07,
+    "mean_cal": 9.548283272453517,
+    "mean_test": 8.533087249426282,
+    "n_cal": 384,
+    "n_test": 1063,
+    "q_cal": {
+     "0.01": 0.030937500000000007,
+     "0.05": 1.8865234375000002,
+     "0.1": 4.94797347187996,
+     "0.5": 10.388671840904863,
+     "0.9": 12.84375,
+     "0.95": 13.517187300883231,
+     "0.99": 15.146249927580358
+    },
+    "q_test": {
+     "0.01": -0.726171875,
+     "0.05": 1.1348632812500001,
+     "0.1": 2.7374999970197678,
+     "0.5": 9.328125029802322,
+     "0.9": 12.326562148571249,
+     "0.95": 12.937499740989006,
+     "0.99": 14.314687669324917
+    }
+   },
+   "coverage": {
+    "c95": {
+     "nominal": 95.0,
+     "cal_pos": 0.953125,
+     "cal_neg": 0.9532062391681109,
+     "test_pos": 0.9341486359360301,
+     "test_neg": 0.9786975045648204,
+     "cal_call_coverage": 0.6753381893860562,
+     "test_call_coverage": 0.6504065040650406,
+     "safe_test_call_coverage": 0.3780487804878049
+    },
+    "c99": {
+     "nominal": 99.0,
+     "cal_pos": 0.9947916666666666,
+     "cal_neg": 0.9930675909878682,
+     "test_pos": 0.9868297271872061,
+     "test_neg": 0.996956786366403,
+     "cal_call_coverage": 0.1550468262226847,
+     "test_call_coverage": 0.13414634146341464,
+     "safe_test_call_coverage": 0.031781226903178125
+    }
+   }
+  },
+  "esm2_3b": {
+   "benign": {
+    "ks": 0.0867489934188529,
+    "pvalue": 0.002998397232589548,
+    "mean_cal": 3.11809709892305,
+    "mean_test": 2.493779189333655,
+    "n_cal": 577,
+    "n_test": 1643,
+    "q_cal": {
+     "0.01": -2.3515623807907104,
+     "0.05": -1.2734375,
+     "0.1": -0.752734375,
+     "0.5": 1.21875,
+     "0.9": 9.551562546612693,
+     "0.95": 10.999999989627389,
+     "0.99": 12.926875260544476
+    },
+    "q_test": {
+     "0.01": -3.019702255129814,
+     "0.05": -1.185546875,
+     "0.1": -0.7332030296325682,
+     "0.5": 1.15625,
+     "0.9": 7.815625159814953,
+     "0.95": 9.628075937580416,
+     "0.99": 12.10171908060597
+    }
+   },
+   "pathogenic": {
+    "ks": 0.14951297428661026,
+    "pvalue": 5.6658436545157755e-06,
+    "mean_cal": 10.714526410472383,
+    "mean_test": 9.786178339509819,
+    "n_cal": 384,
+    "n_test": 1063,
+    "q_cal": {
+     "0.01": -0.19585937499999995,
+     "0.05": 3.9365232842043043,
+     "0.1": 6.864062422886491,
+     "0.5": 11.36718725485116,
+     "0.9": 14.218750286707655,
+     "0.95": 14.703515589146988,
+     "0.99": 16.59437572348339
+    },
+    "q_test": {
+     "0.01": -0.22242187499999994,
+     "0.05": 2.2359375804662704,
+     "0.1": 4.814843782782555,
+     "0.5": 10.443358908873051,
+     "0.9": 13.787500259975786,
+     "0.95": 14.625000229992292,
+     "0.99": 16.24468713604298
+    }
+   },
+   "coverage": {
+    "c95": {
+     "nominal": 95.0,
+     "cal_pos": 0.953125,
+     "cal_neg": 0.9532062391681109,
+     "test_pos": 0.9285042333019755,
+     "test_neg": 0.9805234327449787,
+     "cal_call_coverage": 0.6451612903225806,
+     "test_call_coverage": 0.6382113821138211,
+     "safe_test_call_coverage": 0.376940133037694
+    },
+    "c99": {
+     "nominal": 99.0,
+     "cal_pos": 0.9947916666666666,
+     "cal_neg": 0.9930675909878682,
+     "test_pos": 0.9952963311382879,
+     "test_neg": 0.995739500912964,
+     "cal_call_coverage": 0.13943808532778357,
+     "test_call_coverage": 0.1197339246119734,
+     "safe_test_call_coverage": 0.025498891352549888
+    }
+   }
+  }
+ },
+ "model_meta": {
+  "esm2_650m": {
+   "model_full": "facebook/esm2_t33_650M_UR50D",
+   "runtime_seconds": 239.57,
+   "variants_per_second": 164.7,
+   "window_size": 1022,
+   "dtype": "bf16"
+  },
+  "esm2_3b": {
+   "model_full": "facebook/esm2_t36_3B_UR50D",
+   "runtime_seconds": 672.38,
+   "variants_per_second": 58.68,
+   "window_size": 1022,
+   "dtype": "bf16"
+  },
+  "blosum62_pos": {
+   "model_full": null,
+   "runtime_seconds": null,
+   "variants_per_second": null,
+   "window_size": null,
+   "dtype": null
+  },
+  "blosum62": {
+   "model_full": null,
+   "runtime_seconds": null,
+   "variants_per_second": null,
+   "window_size": null,
+   "dtype": null
+  }
+ }
+}</script>
+<script>
+(function () {
+  'use strict';
+  var DATA = JSON.parse(document.getElementById('data').textContent);
+  var f3 = function (v) { return (v === null || v === undefined) ? '—' : Number(v).toFixed(3); };
+  var pc = function (v, d) { return (v === null || v === undefined) ? '—' : (100 * Number(v)).toFixed(d === undefined ? 1 : d) + '%'; };
+  var setSeg = function (attr, value) {
+    document.querySelectorAll('[data-' + attr + ']').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-' + attr) === value));
+    });
+  };
+
+  // ---- Cohort KPIs ----
+  var c = DATA.cohort;
+  var kpis = [
+    [String(c.n_variants.toLocaleString()), 'canonical missense variants'],
+    [String(c.n_genes), 'hereditary cancer genes'],
+    [String(c.label_counts.vus.toLocaleString()), 'current unresolved VUS'],
+    [String(c.split_counts.calibration.toLocaleString()) + ' / ' + String(c.split_counts.prospective_test.toLocaleString()), 'calibration / prospective test']
+  ];
+  document.getElementById('kpiRow').innerHTML = kpis.map(function (k) {
+    return '<div class="kpi"><div class="value">' + k[0] + '</div><div class="label">' + k[1] + '</div></div>';
+  }).join('');
+
+  function funnelRow(label, value, note, frac, cls) {
+    return '<div class="bar-row"><div class="name">' + label + '</div>' +
+      '<div class="bar-track"><div class="bar-fill ' + cls + '" style="width:' + (100 * frac).toFixed(1) + '%"></div></div>' +
+      '<div class="bar-value"><strong>' + value + '</strong><br><span class="small muted">' + note + '</span></div></div>';
+  }
+  var fr = document.getElementById('funnel');
+  fr.innerHTML =
+    funnelRow('Rows scanned', DATA.meta.dataset_rows_scanned.toLocaleString(), 'ClinVar variant_summary.txt.gz', 1.0, 'gray') +
+    funnelRow('Retained missense', c.n_variants.toLocaleString(), '100% ref-AA match', 0.12, 'blue') +
+    funnelRow('Definitive labels', (c.label_counts.benign + c.label_counts.pathogenic).toLocaleString(), c.label_counts.pathogenic.toLocaleString() + ' P/LP · ' + c.label_counts.benign.toLocaleString() + ' B/LB', 0.08, 'amber') +
+    funnelRow('Prospective test', c.prospective_test_n.toLocaleString(), '2023–2026 · zero overlap', 0.06, 'teal') +
+    funnelRow('Current VUS', c.label_counts.vus.toLocaleString(), 'unlabeled · resolution + abstention only', 0.62, 'teal');
+
+  // ---- Ranking bars ----
+  var metric = 'auroc';
+  function renderRanking() {
+    var wrap = document.getElementById('rankBars');
+    var note = document.getElementById('rankNote');
+    document.getElementById('rankTitle').textContent =
+      (metric === 'auroc' ? 'AUROC' : 'AUPRC') + ' (95% bootstrap CI)';
+    var order = ['esm2_650m', 'esm2_3b', 'blosum62_pos', 'blosum62'];
+    var cls = { esm2_650m: 'blue', esm2_3b: 'teal', blosum62_pos: 'amber', blosum62: 'gray' };
+    var html = '';
+    order.forEach(function (m) {
+      var o = DATA.overall[m];
+      var obj = o[metric];
+      var frac = (obj.point - 0.45) / 0.55;
+      frac = Math.max(0.01, Math.min(1, frac));
+      html += '<div class="bar-row"><div class="name">' + o.name + '</div>' +
+        '<div class="bar-track"><div class="bar-fill ' + cls[m] + '" style="width:' + (100 * frac).toFixed(1) + '%"></div></div>' +
+        '<div class="bar-value"><strong>' + f3(obj.point) + '</strong> [' + f3(obj.ci95_low) + ', ' + f3(obj.ci95_high) + ']</div></div>';
+    });
+    wrap.innerHTML = html;
+    var o = DATA.overall.esm2_650m;
+    note.textContent = 'Prospective test n = ' + o.n.toLocaleString() + ' (' + o.n_pos.toLocaleString() +
+      ' P/LP, ' + o.n_neg.toLocaleString() + ' B/LB); prevalence ' + pc(o.prevalence) +
+      '. Bars start at 0.45 for legibility; exact values and intervals are shown at right.';
+  }
+  document.querySelectorAll('[data-metric]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      metric = b.getAttribute('data-metric');
+      document.querySelectorAll('[data-metric]').forEach(function (x) {
+        x.setAttribute('aria-pressed', String(x === b));
+      });
+      renderRanking();
+    });
+  });
+  renderRanking();
+
+  // ---- Per-gene chart + table ----
+  var geneChart = document.getElementById('geneChart');
+  var maxGene = 1.0, minGene = 0.65;
+  var sorted = DATA.per_gene.slice().sort(function (a, b) { return b.delta - a.delta; });
+  geneChart.innerHTML = sorted.map(function (g) {
+    var x1 = 100 * (g.m650 - minGene) / (maxGene - minGene);
+    var x2 = 100 * (g.m3b - minGene) / (maxGene - minGene);
+    return '<div class="bar-row" style="grid-template-columns:120px 1fr 88px">' +
+      '<div class="name">' + g.gene + '</div>' +
+      '<div class="bar-track" style="height:26px">' +
+      '<div style="position:absolute;left:' + x1.toFixed(1) + '%;top:9px;width:' + Math.max(0.5, Math.abs(x2 - x1)).toFixed(1) + '%;height:6px;background:var(--rule)"></div>' +
+      '<div style="position:absolute;left:' + x1.toFixed(1) + '%;top:4px;width:14px;height:14px;margin-left:-7px;background:var(--blue)"></div>' +
+      '<div style="position:absolute;left:' + x2.toFixed(1) + '%;top:4px;width:14px;height:14px;margin-left:-7px;background:var(--teal)"></div>' +
+      '</div>' +
+      '<div class="bar-value"><strong>' + (g.delta >= 0 ? '+' : '−') + Math.abs(g.delta).toFixed(3) + '</strong></div></div>';
+  }).join('') +
+  '<div class="small muted" style="margin-top:8px">AUROC axis spans 0.65 to 1.00. CHEK2 has n = 17 prospective variants; APC n = 72; intervals are in the manuscript and figure 1.</div>';
+
+  var geneSort = { key: 'delta', dir: -1 };
+  function renderGeneTable() {
+    var rows = DATA.per_gene.slice().sort(function (a, b) {
+      var va = a[geneSort.key], vb = b[geneSort.key];
+      return (va < vb ? 1 : va > vb ? -1 : 0) * geneSort.dir;
+    });
+    document.getElementById('geneTbody').innerHTML = rows.map(function (g) {
+      var dcol = g.delta > 0 ? 'var(--teal)' : (g.delta < 0 ? 'var(--coral)' : 'var(--muted)');
+      return '<tr><td><strong>' + g.gene + '</strong></td><td>' + g.n + '</td>' +
+        '<td>' + f3(g.m650) + '</td><td>' + f3(g.m3b) + '</td>' +
+        '<td style="color:' + dcol + ';font-weight:700">' + (g.delta >= 0 ? '+' : '−') + Math.abs(g.delta).toFixed(3) + '</td>' +
+        '<td>' + f3(g.auprc650) + '</td>' +
+        '<td>' + (g.cal_available ? 'yes' : 'no') + '</td></tr>';
+    }).join('');
+  }
+  document.querySelectorAll('#geneTable th.sortable').forEach(function (th) {
+    th.addEventListener('click', function () {
+      var key = th.getAttribute('data-sort');
+      if (geneSort.key === key) geneSort.dir *= -1; else geneSort = { key: key, dir: -1 };
+      renderGeneTable();
+    });
+  });
+  renderGeneTable();
+
+  // ---- Conformal scatter + table ----
+  var confModel = 'esm2_650m';
+  var confPolicy = 'safe';
+  var FAMILY = {
+    conformal_risk_control_fpr_95: 'crc', conformal_risk_control_fpr_99: 'crc',
+    class_conditional_conformal_95: 'cc', class_conditional_conformal_99: 'cc',
+    precision_empirical_95: 'pe', precision_empirical_99: 'pe',
+    precision_cp_certified_95: 'pe', precision_cp_certified_99: 'pe'
+  };
+  var SHORT = {
+    conformal_risk_control_fpr_95: 'CRC 95', conformal_risk_control_fpr_99: 'CRC 99',
+    class_conditional_conformal_95: 'CC 95', class_conditional_conformal_99: 'CC 99',
+    precision_empirical_95: 'PE 95', precision_empirical_99: 'PE 99',
+    precision_cp_certified_95: 'CP 95', precision_cp_certified_99: 'CP 99'
+  };
+  var POINT_OFFSETS = {
+    'crc-95-650': [8, 4], 'crc-95-3b': [-44, 2], 'crc-99-650': [8, -16], 'crc-99-3b': [-42, 4],
+    'cc-95-650': [-34, 6], 'cc-95-3b': [8, 11], 'cc-99-650': [8, 2], 'cc-99-3b': [8, 8],
+    'pe-95-650': [8, -6], 'pe-95-3b': [8, 8], 'pe-99-650': [8, 2], 'pe-99-3b': [8, 8]
+  };
+  function renderConformal() {
+    var wrap = document.getElementById('scatterWrap');
+    // remove previously drawn dynamic children (keep axis labels)
+    wrap.querySelectorAll('.point, .point-label, .gridline, .x-tick').forEach(function (n) { n.remove(); });
+    var xmin = 0, xmax = 75, ymin = 88, ymax = 101.2;
+    for (var yv = 90; yv <= 100; yv += 2) {
+      var gl = document.createElement('div');
+      gl.className = 'gridline';
+      gl.style.top = (100 * (1 - (yv - ymin) / (ymax - ymin))).toFixed(1) + '%';
+      gl.innerHTML = '<span>' + yv + '</span>';
+      wrap.appendChild(gl);
+    }
+    [0, 15, 30, 45, 60, 75].forEach(function (xv) {
+      var t = document.createElement('div');
+      t.className = 'x-tick';
+      t.style.left = (100 * (xv - xmin) / (xmax - xmin)).toFixed(1) + '%';
+      t.textContent = xv;
+      wrap.appendChild(t);
+    });
+    var methods = Object.keys(DATA.conformal[confModel]);
+    methods.forEach(function (meth) {
+      var rec = DATA.conformal[confModel][meth][confPolicy];
+      if (rec.precision_pathogenic === null || rec.coverage === null) return;
+      var fam = FAMILY[meth];
+      var open = confModel === 'esm2_3b';
+      var p = document.createElement('div');
+      p.className = 'point ' + fam + (open ? ' open' : '');
+      p.style.left = (100 * (100 * rec.coverage - xmin) / (xmax - xmin)).toFixed(2) + '%';
+      p.style.top = (100 * (1 - (100 * rec.precision_pathogenic - ymin) / (ymax - ymin))).toFixed(2) + '%';
+      p.title = DATA.overall[confModel].name + ' · ' + DATA.conformal[confModel][meth].name +
+        ': precision ' + pc(rec.precision_pathogenic) + ', coverage ' + pc(rec.coverage) +
+        ', false-P among benign ' + pc(rec.false_pathogenic_rate_among_benign);
+      wrap.appendChild(p);
+      var lab = document.createElement('div');
+      lab.className = 'point-label';
+      lab.textContent = SHORT[meth] || meth;
+      lab.style.left = p.style.left;
+      lab.style.top = p.style.top;
+      var key = fam + '-' + (meth.indexOf('_99') >= 0 ? '99' : '95') + '-' + (open ? '3b' : '650');
+      var off = POINT_OFFSETS[key] || [8, -16];
+      lab.style.transform = 'translate(' + off[0] + 'px,' + off[1] + 'px)';
+      wrap.appendChild(lab);
+    });
+    var tbody = document.getElementById('confTbody');
+    tbody.innerHTML = Object.keys(DATA.conformal[confModel]).map(function (meth) {
+      var rec = DATA.conformal[confModel][meth][confPolicy];
+      var prec = rec.precision_pathogenic === null ? '—' :
+        pc(rec.precision_pathogenic) + ' [' + rec.called_pathogenic_n + ']';
+      return '<tr><td>' + DATA.conformal[confModel][meth].name + '</td>' +
+        '<td>' + prec + '</td>' +
+        '<td>' + pc(rec.coverage) + '</td>' +
+        '<td>' + pc(rec.false_pathogenic_rate_among_benign) + '</td>' +
+        '<td>' + pc(rec.false_benign_rate_among_pathogenic) + '</td></tr>';
+    }).join('');
+  }
+  document.querySelectorAll('[data-conformal-model]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      confModel = b.getAttribute('data-conformal-model');
+      setSeg('conformal-model', confModel);
+      renderConformal();
+    });
+  });
+  document.querySelectorAll('[data-policy]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      confPolicy = b.getAttribute('data-policy');
+      setSeg('policy', confPolicy);
+      renderConformal();
+    });
+  });
+  renderConformal();
+
+  // ---- VUS resolution ----
+  var MAIN_METHODS = [
+    'conformal_risk_control_fpr_95', 'conformal_risk_control_fpr_99',
+    'class_conditional_conformal_95', 'class_conditional_conformal_99',
+    'precision_empirical_95', 'precision_empirical_99'
+  ];
+  var vusModel = 'esm2_650m';
+  var vusMethodSel = document.getElementById('vusMethod');
+  vusMethodSel.innerHTML = VUS_METHODS_HTML();
+  function VUS_METHODS_HTML() {
+    var html = '';
+    Object.keys(DATA.vus[vusModel]).forEach(function (key) {
+      if (MAIN_METHODS.indexOf(key) < 0) return;
+      html += '<option value="' + key + '">' + DATA.vus[vusModel][key].name + '</option>';
+    });
+    return html;
+  }
+  function renderVUS() {
+    var meth = vusMethodSel.value;
+    var obj = DATA.vus[vusModel][meth];
+    var a = obj.all;
+    document.getElementById('vusSummary').innerHTML =
+      '<strong>' + a.resolved_total.toLocaleString() + ' of ' + a.n_vus.toLocaleString() + ' VUS resolved (' +
+      pc(a.resolved_fraction) + ')</strong> · ' +
+      a.resolved_pathogenic.toLocaleString() + ' pathogenic · ' +
+      a.resolved_benign.toLocaleString() + ' benign · ' +
+      a.abstained_keep_as_vus.toLocaleString() + ' kept as VUS. ' +
+      'Model: ' + DATA.overall[vusModel].name + '. Safe per-gene policy.';
+    var genes = DATA.per_gene.map(function (g) { return g.gene; });
+    var rows = genes.map(function (g) {
+      var x = obj.per_gene[g];
+      var p = 100 * x.resolved_pathogenic_fraction;
+      var b = 100 * x.resolved_benign_fraction;
+      var ab = 100 * x.abstained_fraction;
+      var pct = 100 * x.resolved_fraction;
+      return '<div class="stack-row">' +
+        '<div class="stack-label"><strong>' + g + '</strong>' + x.n_vus.toLocaleString() + ' VUS</div>' +
+        '<div class="stack-track">' +
+        (p > 0 ? '<div class="stack-seg p" style="width:' + p.toFixed(2) + '%"></div>' : '') +
+        (b > 0 ? '<div class="stack-seg b" style="width:' + b.toFixed(2) + '%"></div>' : '') +
+        (ab > 0 ? '<div class="stack-seg a" style="width:' + ab.toFixed(2) + '%"></div>' : '') +
+        (x.resolved_total === 0 ? '<div class="abstain-note" style="position:absolute;left:0;right:0;top:3px;text-align:center">100% abstained (ineligible)</div>' : '') +
+        '</div>' +
+        '<div class="stack-val"><strong>' + pct.toFixed(1) + '%</strong><br>resolved</div></div>';
+    }).join('');
+    document.getElementById('vusBars').innerHTML = rows +
+      '<div class="legend" style="margin-top:14px">' +
+      '<span><i style="background:var(--coral)"></i>Resolved pathogenic</span>' +
+      '<span><i style="background:var(--teal)"></i>Resolved benign</span>' +
+      '<span><i style="background:var(--gray)"></i>Kept as VUS (abstain)</span></div>';
+  }
+  vusMethodSel.addEventListener('change', renderVUS);
+  document.querySelectorAll('[data-vus-model]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      vusModel = b.getAttribute('data-vus-model');
+      setSeg('vus-model', vusModel);
+      var current = vusMethodSel.value;
+      vusMethodSel.innerHTML = VUS_METHODS_HTML();
+      if (Array.prototype.some.call(vusMethodSel.options, function (o) { return o.value === current; })) vusMethodSel.value = current;
+      renderVUS();
+    });
+  });
+  renderVUS();
+
+  // ---- Temporal drift ----
+  var driftModel = 'esm2_650m';
+  function renderDrift() {
+    var sh = DATA.shift[driftModel];
+    var cards = [['Benign / likely benign', sh.benign], ['Pathogenic / likely pathogenic', sh.pathogenic]];
+    document.getElementById('driftCards').innerHTML = cards.map(function (c) {
+      var x = c[1];
+      return '<div class="drift-card"><div class="tag">' + c[0] + '</div>' +
+        '<div class="big">KS D = ' + x.ks.toFixed(3) + '</div>' +
+        '<div class="tag">p = ' + x.pvalue.toExponential(2) + ' · n ' + x.n_cal + ' → ' + x.n_test + '</div>' +
+        '<div class="small">mean ' + x.mean_cal.toFixed(2) + ' → ' + x.mean_test.toFixed(2) + '</div></div>';
+    }).join('');
+    var cov = sh.coverage;
+    var html = '';
+    ['c95', 'c99'].forEach(function (k) {
+      var x = cov[k];
+      html += '<div class="cov-row"><div><strong>' + (k === 'c95' ? '95%' : '99%') + ' rule</strong><br><span class="small muted">nominal ' + x.nominal.toFixed(0) + '%</span></div>' +
+        '<div><div class="cov-track"><div class="cov-seg cal" style="width:' + (100 * x.cal_pos).toFixed(2) + '%"></div></div>' +
+        '<div class="small muted">cal path ' + pc(x.cal_pos) + ' · cal benign ' + pc(x.cal_neg) + '</div></div>' +
+        '<div><div class="cov-track"><div class="cov-seg test' + (x.test_pos >= x.nominal && x.test_neg >= x.nominal ? ' ok' : '') + '" style="width:' + (100 * x.test_pos).toFixed(2) + '%"></div></div>' +
+        '<div class="small muted">test path ' + pc(x.test_pos) + ' · test benign ' + pc(x.test_neg) + '</div></div></div>';
+    });
+    document.getElementById('covChart').innerHTML = html;
+    var c99 = cov.c99, c95 = cov.c95;
+    document.getElementById('covNote').textContent =
+      'Pooled thresholds. At 99% nominal, prospective pathogenic coverage is ' + pc(c99.test_pos) +
+      ' (calibration ' + pc(c99.cal_pos) + '); benign coverage is ' + pc(c99.test_neg) +
+      '. At 95% nominal, pathogenic coverage is ' + pc(c95.test_pos) + ' vs calibration ' + pc(c95.cal_pos) +
+      '. Decisive-call coverage under the safe per-gene 99% rule is ' + pc(c99.safe_test_call_coverage) +
+      ' (pooled calibration ' + pc(c99.cal_call_coverage) + ').';
+
+    var qrows = '';
+    ['benign', 'pathogenic'].forEach(function (cls) {
+      [['calibration ≤2022', sh[cls].q_cal, sh[cls].n_cal], ['prospective 2023–2026', sh[cls].q_test, sh[cls].n_test]].forEach(function (s) {
+        qrows += '<tr><td>' + cls + '</td><td>' + s[0] + '</td><td>' + s[2] + '</td>' +
+          '<td>' + s[1]['0.05'].toFixed(2) + '</td><td>' + s[1]['0.5'].toFixed(2) + '</td>' +
+          '<td>' + s[1]['0.95'].toFixed(2) + '</td></tr>';
+      });
+    });
+    document.getElementById('quantTbody').innerHTML = qrows;
+  }
+  document.querySelectorAll('[data-drift-model]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      driftModel = b.getAttribute('data-drift-model');
+      setSeg('drift-model', driftModel);
+      renderDrift();
+    });
+  });
+  renderDrift();
+
+  // ---- provenance ----
+  document.getElementById('clinvarSha').textContent = DATA.meta.clinvar_sha256;
+  document.getElementById('rowsScanned').textContent = DATA.meta.dataset_rows_scanned.toLocaleString();
+  document.getElementById('generatedAt').textContent = DATA.meta.generated_at;
+  document.getElementById('bootMeta').textContent =
+    DATA.meta.bootstrap_reps.toLocaleString() + ' reps · master seed ' + DATA.meta.bootstrap_seed;
+  document.getElementById('runtimeMeta').textContent =
+    Object.keys(DATA.model_meta).map(function (m) {
+      var mm = DATA.model_meta[m];
+      return m + ': ' + (mm.runtime_seconds ? mm.runtime_seconds.toFixed(1) + ' s' : 'n/a');
+    }).join(' · ') + ' · evaluation ' + DATA.meta.runtime_seconds.toFixed(1) + ' s';
+})();
+</script>
+</body>
+</html>
